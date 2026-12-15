@@ -5,6 +5,7 @@ import { Calendar, DollarSign, Filter, Handshake, Menu, RefreshCw, ShieldCheck, 
 import { NAV, type NavIcon } from "@/config/nav";
 import { cn } from "@/lib/cn";
 import { refreshAll } from "@/hooks/queries";
+import { useClickmassa } from "@/components/AvisoCrm";
 
 const ICONS: Record<NavIcon, ReactNode> = {
   calendar: <Calendar />, dollar: <DollarSign />, filter: <Filter />, shield: <ShieldCheck />, handshake: <Handshake />,
@@ -29,11 +30,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const qc = useQueryClient();
   const fetching = useIsFetching();
+  const clickmassa = useClickmassa();
   const [busy, setBusy] = useState(false);
   const [, tick] = useState(0);
   useEffect(() => setOpen(false), [path]);
   useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 30_000); return () => clearInterval(t); }, []);
-  const last = Math.max(0, ...qc.getQueryCache().getAll().map((q) => q.state.dataUpdatedAt));
+  const last = Math.max(0, ...qc.getQueryCache().getAll().filter((q) => q.queryKey[0] !== "clickmassa").map((q) => q.state.dataUpdatedAt));
 
   return (
     <div className="min-h-screen lg:pl-[270px]">
@@ -75,6 +77,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </button>
           <p className="text-center text-[11px] leading-snug text-mute">
             {last ? <>Última atualização: {fmtStamp(last)}<br /></> : null}Fonte: Belle API + Lever API — Drenesse
+            {clickmassa && <><br /><span className="text-ok">ClickMassa conectado</span></>}
           </p>
           <p className="text-center text-[10px] text-mute/70" title={`Build ${__BUILD__.date}`}>Versão {__BUILD__.sha} • {new Date(__BUILD__.date).toLocaleDateString("pt-BR")}</p>
         </div>

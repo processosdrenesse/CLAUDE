@@ -100,6 +100,7 @@ com `tsx`, TypeScript, testes com `node:test`.
 | `server/belle.ts`, `server/lever.ts`, `server/http.ts`, `server/cache.ts` | clientes das APIs, fila/rate limit, cache (`POST /api/refresh` limpa) |
 | `server/avaliacaoCabine/` | quadro Avaliação × Cabine SDR: `regras.ts` (cálculo puro), `coleta.ts` (coleta incremental), `store.ts`, `rotas.ts`, `cli.ts` |
 | `server/historicoLever/` | cópia do histórico do Lever: `copia.ts` (lê e confere), `leitura.ts` (painel lê a cópia quando há `.cache/historico-lever/ATIVA`), `cli.ts` |
+| `server/clickmassa.ts`, `src/components/AvisoCrm.tsx` | teste de conexão com o ClickMassa (`/api/clickmassa/status`) e aviso nas telas; nenhum indicador vem de lá ainda |
 | `src/services/{belle,lever}/` | chamadas + normalização (unidade, status, datas ISO, moeda, fases) |
 | `src/domain/agendamentos.ts` | filtros, duplicidades, KPIs, janela de busca |
 | `src/domain/funil.ts` | filtros do Lever, KPIs do funil, taxa de conversão, qualidade do CRM |
@@ -449,6 +450,7 @@ A Vercel parou de publicar e o TI saiu dela. Em 08/10/2026 o painel foi para o *
 | 12/11 | — | Agendamentos: Graziely Oliveira Da Silva incluída na equipe oficial (`EQUIPE_OFICIAL`); começou a agendar em 12/11 |
 | 27/11 | — | Agendamentos: sessão do BI encerrada (BI responde 0 registros sem erro) agora vira aviso de token expirado e cai para a API de integração, em vez de zerar a tela |
 | 15/12 | — | Ferramenta de cópia do histórico do Lever e leitura do painel pela cópia, para o painel continuar funcionando depois de 28/12. Desligada por padrão: sem ativação, nada muda |
+| 15/12 | — | Telas do CRM avisam que o ClickMassa é o CRM desde 14/12 e que os números ainda são do Lever; o rodapé mostra "ClickMassa conectado" só quando o servidor consegue consultar a API |
 
 Consultas pontuais feitas sem mexer no site:
 - faturamento 2026 até 26/09;

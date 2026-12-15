@@ -64,6 +64,7 @@ jobs:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           BELLE_API_TOKEN: ${{ secrets.BELLE_API_TOKEN }}
           LEVER_API_TOKEN: ${{ secrets.LEVER_API_TOKEN }}
+          CLICKMASSA_API_TOKEN: ${{ secrets.CLICKMASSA_API_TOKEN }}
           BELLE_BI_TOKEN: ${{ secrets.BELLE_BI_TOKEN }}
           DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
           COMMIT: ${{ needs.verificar.outputs.commit }}

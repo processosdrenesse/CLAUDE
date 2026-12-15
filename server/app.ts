@@ -8,6 +8,7 @@ import { UpstreamError } from "./http.ts";
 import { parseBr } from "./dates.ts";
 import * as belle from "./belle.ts";
 import * as lever from "./lever.ts";
+import * as clickmassa from "./clickmassa.ts";
 import { rotaCron as avaliacaoCabineCron, rotaDados as avaliacaoCabineDados } from "./avaliacaoCabine/rotas.ts";
 
 const app = express();
@@ -51,6 +52,7 @@ const force = (req: express.Request) => req.query.refresh === "1";
 
 // Abra /api/config para ver se o servidor enxerga as variáveis (mostra só sim/não, nunca os valores).
 app.get("/api/config", (_q, r) => r.json(configStatus()));
+app.get("/api/clickmassa/status", async (_q, r) => { r.json(await clickmassa.status()); });
 app.post("/api/refresh", (_q, r) => { clearCache(); r.json({ ok: true, epoch: cacheEpoch() }); });
 
 app.get("/api/belle/units", wrap("belle", (q) => belle.units(force(q))));
