@@ -72,6 +72,7 @@ export default function FaturamentoComercial() {
       </FilterCard>
 
       {lv.isLoading && <Loading label="Buscando cards no Lever (todos os funis)..." />}
+      {lv.aviso && <Notice tone="info">{lv.aviso}</Notice>}
       {lv.error && <SourceError error={lv.error} onRetry={lv.refetch} />}
       {!lv.isLoading && !lv.error && (
         <>

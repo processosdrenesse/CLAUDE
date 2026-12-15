@@ -75,6 +75,7 @@ export function Funil({ area }: { area: AreaKey }) {
       <Barra h={h} modo="funil" />
       <AvisoSemAvaliacao h={h} />
       {h.q.isLoading && <Loading label="Buscando cards no Lever (todas as páginas)..." />}
+      {h.q.data?.aviso && <Notice tone="info">{h.q.data.aviso}</Notice>}
       {h.q.error && <SourceError error={h.q.error} onRetry={() => h.q.refetch()} />}
       {h.q.data && (
         <>
@@ -133,6 +134,7 @@ export function FaturamentoLever({ area }: { area: AreaKey }) {
       <Barra h={h} modo="faturamento" />
       <AvisoSemAvaliacao h={h} />
       {h.q.isLoading && <Loading label="Buscando cards no Lever (todas as páginas)..." />}
+      {h.q.data?.aviso && <Notice tone="info">{h.q.data.aviso}</Notice>}
       {h.q.error && <SourceError error={h.q.error} onRetry={() => h.q.refetch()} />}
       {h.q.data && (
         <>
@@ -181,6 +183,7 @@ export function QualidadeCrm({ area }: { area: AreaKey }) {
       <Barra h={h} modo="qualidade" />
       <AvisoSemAvaliacao h={h} />
       {h.q.isLoading && <Loading label="Buscando cards no Lever (todas as páginas)..." />}
+      {h.q.data?.aviso && <Notice tone="info">{h.q.data.aviso}</Notice>}
       {h.q.error && <SourceError error={h.q.error} onRetry={() => h.q.refetch()} />}
       {h.q.data && (
         <>

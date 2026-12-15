@@ -8,6 +8,7 @@ import { env } from "../env.ts";
 import { Limiter, pool, requestJson } from "../http.ts";
 import { units, type UnitRef } from "../belle.ts";
 import * as lever from "../lever.ts";
+import { copiaAtiva } from "../historicoLever/leitura.ts";
 import { calcular, fone8, normTxt, tipoSessao, type CardInfo, type CardSdr, type Plano, type Resultado, type Sessao } from "./regras.ts";
 import { gravar, inventario, ler } from "./store.ts";
 
@@ -151,8 +152,13 @@ export async function executar(o: { limiteSegundos?: number; agora?: Date; recal
 
   // contatos do Lever: varredura completa uma vez (e a cada 30 dias, para pegar telefones alterados)
   let contatos = (await ler<Contatos>("lever/contatos.json")) ?? { proxPagina: 1, totalPaginas: 1, mapa: {} };
-  if (contatos.concluidoEm && Date.parse(contatos.concluidoEm) < Date.now() - 30 * 86_400_000) contatos = { ...contatos, proxPagina: 1, concluidoEm: undefined };
+  const copia = await copiaAtiva(); // Lever encerrado: os contatos vêm da cópia, sem chamar a API
   let mudouContatos = false;
+  if (copia) {
+    for (const c of (await copia.contatos()) as Contato[]) contatos.mapa[c.id] = contatoTupla(c);
+    contatos.concluidoEm = copia.dadosAte;
+    mudouContatos = true;
+  } else if (contatos.concluidoEm && Date.parse(contatos.concluidoEm) < Date.now() - 30 * 86_400_000) contatos = { ...contatos, proxPagina: 1, concluidoEm: undefined };
   while (!contatos.concluidoEm && resta() > 60_000) {
     const paginas = Array.from({ length: 30 }, (_, i) => contatos.proxPagina + i).filter((n) => n <= contatos.totalPaginas || contatos.proxPagina === 1);
     const res = await pool(paginas, 6, (pageNumber) => leverReq<{ items: Contato[]; totalPages: number }>("core/v1/contact/filter", { method: "POST", body: { pageSize: 100, pageNumber } }));
@@ -200,7 +206,7 @@ async function calcularEGravar(caminhos: string[], contatos: Contatos, agora?: D
   const venda = new Set(det.steps.filter((s: { title: string }) => ETAPAS_VENDA.includes(normTxt(s.title))).map((s: { id: string }) => s.id));
   const todos = await lever.cards(painel.id, true);
   const semContato = [...new Set(todos.flatMap((c) => c.contactIds as string[]))].filter((id) => !contatos.mapa[id]);
-  if (semContato.length) {
+  if (semContato.length && !(await copiaAtiva())) {
     const achados = await pool(semContato.slice(0, 600), 6, (id) => leverReq<Contato>(`core/v1/contact/${id}`).catch(() => null));
     for (const c of achados) if (c?.id) contatos.mapa[c.id] = contatoTupla(c);
     await gravar("lever/contatos.json", contatos);
