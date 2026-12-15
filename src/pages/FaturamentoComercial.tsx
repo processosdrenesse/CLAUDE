@@ -3,6 +3,7 @@ import { Layers, ReceiptText, Share2, Target, Users, Wallet } from "lucide-react
 import { PageHeader } from "@/components/layout/Shell";
 import { DateRangeField, FilterCard, MultiSelect } from "@/components/ui/filters";
 import { Card, ChartCard, KpiCard, Loading, Notice, Section, SourceError } from "@/components/ui/primitives";
+import { AvisoCrm } from "@/components/AvisoCrm";
 import { BarsH, BarsV, C, Donut, Lines } from "@/components/ui/charts";
 import { DataTable, type Col } from "@/components/ui/DataTable";
 import { useAllAreas } from "@/hooks/queries";
@@ -72,6 +73,7 @@ export default function FaturamentoComercial() {
       </FilterCard>
 
       {lv.isLoading && <Loading label="Buscando cards no Lever (todos os funis)..." />}
+      <AvisoCrm />
       {lv.aviso && <Notice tone="info">{lv.aviso}</Notice>}
       {lv.error && <SourceError error={lv.error} onRetry={lv.refetch} />}
       {!lv.isLoading && !lv.error && (

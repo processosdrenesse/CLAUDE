@@ -29,7 +29,7 @@ continua responsável por agendamento, comparecimento e venda.
 |---|---|---|
 | S01 | API do ClickMassa testada | ✅ entrega conversas, responsável, origem, contatos, negócios e usuários; limite de 120 chamadas por minuto |
 | S02 | Ferramenta de cópia do Lever | 🔄 pronta; primeira cópia completa feita em 15/12, com todos os totais fechando; falta a definitiva de 23/12 |
-| S02B | Painel lê a cópia do Lever | 🔄 programado e testado com o Lever inacessível; falta publicar, testar em homologação e ativar |
+| S02B | Painel lê a cópia do Lever | 🔄 programado e testado com o Lever inacessível; publicado em homologação em 15/12 (desligado); falta testar a ativação |
 | S03 | Conta única de comparecimento | 🔄 programada na branch `claude/comparecimento-unico`; falta mostrar os números novos à gestão e publicar |
 | S04 | Coleta do ClickMassa | ⬜ |
 | S05 | Cálculo do desempenho por SDR | ⬜ |
@@ -69,13 +69,18 @@ node_modules/.bin/tsx server/historicoLever/cli.ts --desativar                  
   iguais; a diferença foi um card criado depois da cópia.
 - Não testado: o cálculo do quadro Avaliação × Cabine SDR com a cópia, que depende do token do Belle. Testar em homologação.
 - S03 programada em branch própria.
+- S02 e S02B publicadas em homologação, sem ativar a cópia. A equipe usa homologação no dia a dia: ativar a cópia lá só
+  depois que o painel oficial estiver no ar e em uso.
+- Environment `producao` criado no GitHub **sem aprovador**, por decisão da gestão. Falta o secret `VPS_SSH_KEY` próprio. Não
+  rodar o workflow Produção antes disso: ele usaria a chave de homologação.
+- Teste de conexão com o ClickMassa e aviso nas telas.
 
 ## Pendências
 
-- [ ] Publicar S02 e S02B em homologação e fazer a cópia no VPS.
+- [ ] Fazer a cópia no VPS e testar a ativação.
 - [ ] Cópia definitiva em 23/12 e ativação **antes de 28/12**, em homologação e produção.
 - [ ] Local privado para a segunda cópia.
 - [ ] Tratar os fluxos do n8n que usam o Lever.
 - [ ] Decidir se as conversas do Lever serão guardadas.
-- [ ] S04: incluir `CLICKMASSA_API_TOKEN` nos workflows e em `deploy/`, e reinstalar o script no VPS.
+- [ ] Cadastrar `CLICKMASSA_API_TOKEN` nos secrets do GitHub e reinstalar `deploy/publicar.sh` no VPS.
 - [ ] 29/01/2027: decidir se a cópia será apagada ou mantida.

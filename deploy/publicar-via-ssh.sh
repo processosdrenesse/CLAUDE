@@ -27,7 +27,7 @@ if ! ssh-keygen -y -f "$D/chave" >/dev/null 2>&1; then
 fi
 echo "Chave OK: $(ssh-keygen -y -f "$D/chave" | awk '{print $1}') — a chave pública dela termina em ...$(ssh-keygen -y -f "$D/chave" | awk '{print substr($2, length($2)-11)}')"
 printf '%s\n' "$VPS_KNOWN_HOSTS" | tr -d '\r' > "$D/known_hosts"
-printf 'BELLE_API_TOKEN=%s\nLEVER_API_TOKEN=%s\nBELLE_BI_TOKEN=%s\nDASHBOARD_PASSWORD=%s\n' \
-  "$BELLE_API_TOKEN" "$LEVER_API_TOKEN" "${BELLE_BI_TOKEN:-}" "$DASHBOARD_PASSWORD" |
+printf 'BELLE_API_TOKEN=%s\nLEVER_API_TOKEN=%s\nBELLE_BI_TOKEN=%s\nCLICKMASSA_API_TOKEN=%s\nDASHBOARD_PASSWORD=%s\n' \
+  "$BELLE_API_TOKEN" "$LEVER_API_TOKEN" "${BELLE_BI_TOKEN:-}" "${CLICKMASSA_API_TOKEN:-}" "$DASHBOARD_PASSWORD" |
   ssh -i "$D/chave" -p "${VPS_PORT:-22}" -o UserKnownHostsFile="$D/known_hosts" -o StrictHostKeyChecking=yes \
       -o BatchMode=yes -o ServerAliveInterval=30 "$VPS_USER@$VPS_HOST" "$COMMIT"

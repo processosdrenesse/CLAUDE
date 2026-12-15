@@ -30,14 +30,14 @@ SEG=$(mktemp); NOVO=$(mktemp); trap 'rm -f "$SEG" "$NOVO"' EXIT
 if [ ! -t 0 ]; then
   while IFS= read -r linha || [ -n "$linha" ]; do
     chave="${linha%%=*}"; valor="${linha#*=}"
-    case "$chave" in BELLE_API_TOKEN|LEVER_API_TOKEN|BELLE_BI_TOKEN|DASHBOARD_PASSWORD) ;; *) continue ;; esac
+    case "$chave" in BELLE_API_TOKEN|LEVER_API_TOKEN|BELLE_BI_TOKEN|CLICKMASSA_API_TOKEN|DASHBOARD_PASSWORD) ;; *) continue ;; esac
     [ -n "$valor" ] || continue
     if [[ "$valor" == *"'"* && "$valor" == *'"'* ]]; then echo "$chave tem aspas simples e duplas; troque o valor" >&2; exit 2; fi
     if [[ "$valor" == *"'"* ]]; then printf '%s="%s"\n' "$chave" "$valor"; else printf "%s='%s'\n" "$chave" "$valor"; fi >> "$SEG"
   done
 fi
 if [ ! -s "$SEG" ] && [ -f "$DIR/.env" ]; then
-  grep -E '^(BELLE_API_TOKEN|LEVER_API_TOKEN|BELLE_BI_TOKEN|DASHBOARD_PASSWORD)=' "$DIR/.env" > "$SEG" || true
+  grep -E '^(BELLE_API_TOKEN|LEVER_API_TOKEN|BELLE_BI_TOKEN|CLICKMASSA_API_TOKEN|DASHBOARD_PASSWORD)=' "$DIR/.env" > "$SEG" || true
   echo "   (sem segredos no stdin: mantidos os do .env atual)"
 fi
 

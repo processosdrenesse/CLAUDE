@@ -26,6 +26,8 @@ export const env = {
   /** Opcional: token do BI do Belle (habilita Data de Inclusão e Data de Cadastro dos agendamentos). */
   get BELLE_BI_URL() { return read("BELLE_BI_URL").replace(/\/$/, ""); },
   get BELLE_BI_TOKEN() { return (process.env.BELLE_BI_TOKEN ?? "").trim(); },
+  /** Opcional: chave só de leitura do ClickMassa (CRM desde 14/12/2026). */
+  get CLICKMASSA_API_TOKEN() { return (process.env.CLICKMASSA_API_TOKEN ?? "").trim(); },
   PORT: Number(process.env.PORT ?? 8787),
 };
 
@@ -34,6 +36,7 @@ export const configStatus = () => ({
   BELLE_API_TOKEN: !!(process.env.BELLE_API_TOKEN ?? "").trim(),
   LEVER_API_TOKEN: !!(process.env.LEVER_API_TOKEN ?? "").trim(),
   BELLE_BI_TOKEN: !!(process.env.BELLE_BI_TOKEN ?? "").trim(),
+  CLICKMASSA_API_TOKEN: !!(process.env.CLICKMASSA_API_TOKEN ?? "").trim(),
   BELLE_API_URL: (process.env.BELLE_API_URL ?? "").trim() ? "definida" : "padrão",
   LEVER_API_URL: (process.env.LEVER_API_URL ?? "").trim() ? "definida" : "padrão",
   DASHBOARD_PASSWORD: !!process.env.DASHBOARD_PASSWORD,
