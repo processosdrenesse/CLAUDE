@@ -9,7 +9,7 @@ export async function fetchPanelList() {
 }
 
 /** Painel do Lever da área + todos os seus cards (paginação completa no servidor). */
-export async function fetchArea(area: AreaKey): Promise<{ painel: Painel; leads: Lead[]; fetchedAt: string }> {
+export async function fetchArea(area: AreaKey): Promise<{ painel: Painel; leads: Lead[]; fetchedAt: string; aviso?: string }> {
   const list = await fetchPanelList();
   const meta = list.find((p) => areaOfPanel(p.title) === area);
   if (!meta) throw new Error(`Painel "${AREAS[area].panelTitle}" não encontrado no Lever.`);
@@ -20,5 +20,5 @@ export async function fetchArea(area: AreaKey): Promise<{ painel: Painel; leads:
   ]);
   const painel = normalizePanel(area, detail.data);
   const am = agentMap(agents.data);
-  return { painel, leads: cards.data.map((c) => normalizeCard(c, painel, am)), fetchedAt: cards.fetchedAt };
+  return { painel, leads: cards.data.map((c) => normalizeCard(c, painel, am)), fetchedAt: cards.fetchedAt, aviso: cards.warning };
 }

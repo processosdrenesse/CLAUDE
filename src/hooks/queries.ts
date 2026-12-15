@@ -26,6 +26,7 @@ export function useAllAreas() {
   const paineis = useMemo<Painel[]>(() => results.flatMap((r) => (r.data ? [r.data.painel] : [])), [results.map((r) => r.dataUpdatedAt).join()]);
   return {
     leads, paineis,
+    aviso: results.find((r) => r.data?.aviso)?.data?.aviso,
     isLoading: results.some((r) => r.isLoading),
     error: results.find((r) => r.error)?.error ?? null,
     refetch: () => results.forEach((r) => r.refetch()),

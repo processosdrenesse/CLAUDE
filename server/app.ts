@@ -70,7 +70,7 @@ app.get("/api/belle/agendamentos", wrap("belle", async (q) => {
 
 app.get("/api/lever/panels", wrap("lever", (q) => lever.panels(force(q))));
 app.get("/api/lever/panels/:id", wrap("lever", (q) => lever.panelDetail(String(q.params.id), force(q))));
-app.get("/api/lever/panels/:id/cards", wrap("lever", (q) => lever.cards(String(q.params.id), force(q))));
+app.get("/api/lever/panels/:id/cards", wrap("lever", async (q) => ({ __warn: true, data: await lever.cards(String(q.params.id), force(q)), warning: await lever.avisoCopia() })));
 app.use(avaliacaoCabineDados); // quadro Avaliação × Cabine (SDR → Faturamento)
 app.get("/api/lever/agents", wrap("lever", (q) => lever.agents(force(q))));
 

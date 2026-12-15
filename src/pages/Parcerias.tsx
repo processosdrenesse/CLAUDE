@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { CalendarClock, Handshake, Target, UserX, Users, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/layout/Shell";
 import { DateRangeField, FilterCard, MultiSelect } from "@/components/ui/filters";
-import { Card, ChartCard, KpiCard, Loading, Section, SourceError } from "@/components/ui/primitives";
+import { Card, ChartCard, KpiCard, Loading, Notice, Section, SourceError } from "@/components/ui/primitives";
 import { BarsV, Donut } from "@/components/ui/charts";
 import { DataTable } from "@/components/ui/DataTable";
 import { useArea } from "@/hooks/queries";
@@ -52,6 +52,7 @@ export default function Parcerias() {
         <MultiSelect label="Unidade" options={opcoesLead(todos, (l) => l.unidade ?? "")} value={f.unidade} onChange={(v) => set("unidade", v)} />
       </FilterCard>
       {q.isLoading && <Loading label="Buscando cards no Lever (todas as páginas)..." />}
+      {q.data?.aviso && <Notice tone="info">{q.data.aviso}</Notice>}
       {q.error && <SourceError error={q.error} onRetry={() => q.refetch()} />}
       {q.data && (
         <>

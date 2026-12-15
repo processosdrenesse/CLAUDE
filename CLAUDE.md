@@ -30,6 +30,11 @@ significado: verde = atendido/positivo, laranja = desmarcado/atenção, vermelho
 
 ---
 
+> **Mudança em andamento (dez/2026):** o Lever deixa de ser usado em **28/12/2026** e o CRM passa a ser o **ClickMassa**. Decisões,
+> etapas e situação: `docs/sessoes/conexao-clickmassa/AMARRACAO.md`. Leia antes de mexer em qualquer coisa do Lever.
+
+---
+
 ## 2. Como trabalhar com a usuária (regras pedidas ao longo do projeto)
 
 1. **Responda em português**, de forma direta, com números e exemplos reais quando houver.
@@ -94,6 +99,7 @@ com `tsx`, TypeScript, testes com `node:test`.
 | `server/env.ts` | variáveis, URLs padrão, versão (`APP_VERSION`) e ambiente (`APP_AMBIENTE`) |
 | `server/belle.ts`, `server/lever.ts`, `server/http.ts`, `server/cache.ts` | clientes das APIs, fila/rate limit, cache (`POST /api/refresh` limpa) |
 | `server/avaliacaoCabine/` | quadro Avaliação × Cabine SDR: `regras.ts` (cálculo puro), `coleta.ts` (coleta incremental), `store.ts`, `rotas.ts`, `cli.ts` |
+| `server/historicoLever/` | cópia do histórico do Lever: `copia.ts` (lê e confere), `leitura.ts` (painel lê a cópia quando há `.cache/historico-lever/ATIVA`), `cli.ts` |
 | `src/services/{belle,lever}/` | chamadas + normalização (unidade, status, datas ISO, moeda, fases) |
 | `src/domain/agendamentos.ts` | filtros, duplicidades, KPIs, janela de busca |
 | `src/domain/funil.ts` | filtros do Lever, KPIs do funil, taxa de conversão, qualidade do CRM |
@@ -442,6 +448,7 @@ A Vercel parou de publicar e o TI saiu dela. Em 08/10/2026 o painel foi para o *
 | 10/11 | — | Agendamentos: Anna Maria Baptista da Silva incluída na equipe oficial (`EQUIPE_OFICIAL`); começou a agendar em 06/11 |
 | 12/11 | — | Agendamentos: Graziely Oliveira Da Silva incluída na equipe oficial (`EQUIPE_OFICIAL`); começou a agendar em 12/11 |
 | 27/11 | — | Agendamentos: sessão do BI encerrada (BI responde 0 registros sem erro) agora vira aviso de token expirado e cai para a API de integração, em vez de zerar a tela |
+| 15/12 | — | Ferramenta de cópia do histórico do Lever e leitura do painel pela cópia, para o painel continuar funcionando depois de 28/12. Desligada por padrão: sem ativação, nada muda |
 
 Consultas pontuais feitas sem mexer no site:
 - faturamento 2026 até 26/09;
@@ -453,6 +460,8 @@ Consultas pontuais feitas sem mexer no site:
 
 ## 10. Pendências e cuidados
 
+- [ ] **Fim do Lever em 28/12/2026:** cópia definitiva em 23/12 e ativação nos dois ambientes antes do dia 28
+  (`docs/sessoes/conexao-clickmassa/AMARRACAO.md`).
 - [ ] **Produção:**
   1. Criar o Environment `producao` em GitHub → Settings → Environments, com nome exato:
      - revisor obrigatório = responsável pelo VPS;
