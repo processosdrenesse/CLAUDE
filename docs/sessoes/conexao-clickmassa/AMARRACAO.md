@@ -27,15 +27,15 @@ continua responsável por agendamento, comparecimento e venda.
 
 | Etapa | Resultado | Situação |
 |---|---|---|
-| S01 | API do ClickMassa testada | ✅ entrega conversas, responsável, origem, contatos, negócios e usuários; limite de 120 chamadas por minuto |
+| S01 | API do ClickMassa testada | ✅ entrega conversas, responsável, origem, contatos, negócios e usuários; limite do plano de 60 chamadas por minuto |
 | S02 | Ferramenta de cópia do Lever | 🔄 pronta; primeira cópia completa feita em 15/12, com todos os totais fechando; falta a definitiva de 23/12 |
 | S02B | Painel lê a cópia do Lever | 🔄 programado e testado com o Lever inacessível; publicado em homologação em 15/12 (desligado); falta testar a ativação |
 | S03 | Conta única de comparecimento | 🔄 programada na branch `claude/comparecimento-unico`; falta mostrar os números novos à gestão e publicar |
-| S04 | Coleta do ClickMassa | ⬜ |
+| S04 | Coleta do ClickMassa | 🔄 programada (`server/leadsClickmassa/`), junto com a S08 |
 | S05 | Cálculo do desempenho por SDR | ⬜ |
 | S06 | Quadro por SDR em homologação | ⬜ |
 | S07 | Conferência com a gestão (semana de 14 a 19/12) | ⬜ |
-| S08 | Funil SDR e Social pelo ClickMassa | ⬜ |
+| S08 | Funil SDR e Social pelo ClickMassa | 🔄 antecipada a pedido da gestão em 16/12; regras na seção 6.7 do CLAUDE.md |
 | S09 | Faturamento pelo Belle | ⬜ |
 | S10 | Quadro Avaliação × Cabine com as duas fontes | ⬜ |
 | S11 | Qualidade e Parcerias | ⬜ depende de decisão |
@@ -82,5 +82,6 @@ node_modules/.bin/tsx server/historicoLever/cli.ts --desativar                  
 - [ ] Local privado para a segunda cópia.
 - [ ] Tratar os fluxos do n8n que usam o Lever.
 - [ ] Decidir se as conversas do Lever serão guardadas.
-- [ ] Cadastrar `CLICKMASSA_API_TOKEN` nos secrets do GitHub e reinstalar `deploy/publicar.sh` no VPS.
+- [x] `CLICKMASSA_API_TOKEN` nos secrets do GitHub e scripts reinstalados no VPS (16/12).
+- [ ] Decidir o que fazer com os leads que ainda chegam pelo Lever depois de 14/12.
 - [ ] 29/01/2027: decidir se a cópia será apagada ou mantida.

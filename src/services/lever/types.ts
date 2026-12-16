@@ -9,7 +9,7 @@ export interface Etapa {
 export interface Painel { id: string; area: AreaKey; titulo: string; etapas: Etapa[]; etiquetas: Record<string, string> }
 
 export interface Lead {
-  id: string; codigo: string; titulo: string; area: AreaKey;
+  id: string; codigo: string; titulo: string; area: AreaKey; fonte: "lever" | "clickmassa";
   criadoEm: string; atualizadoEm: string;
   etapaId: string; etapa: string; etapaTipo: EtapaTipo; convertido: boolean; compareceu: boolean;
   valor: number; responsavel: string; unidade: Unit | null;

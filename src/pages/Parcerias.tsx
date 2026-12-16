@@ -43,7 +43,7 @@ export default function Parcerias() {
 
   return (
     <>
-      <PageHeader title="Parcerias" subtitle="Leads e resultados por etiqueta — funil SDRs do Lever (mesmas etiquetas do filtro Principais → Etiquetas)." />
+      <PageHeader title="Parcerias" subtitle="Leads e resultados por etiqueta — funil SDRs. Leads do ClickMassa entram quando tiverem etiqueta de parceria ou origem." />
       <FilterCard onClear={() => setF(emptyLeadFilters())} cols={3}>
         <DateRangeField label="Data de Criação" value={f.criacao} onChange={(v) => set("criacao", v)} />
         <MultiSelect label="Etiquetas" options={etiquetas} value={f.etiqueta} onChange={(v) => set("etiqueta", v)} />
@@ -52,8 +52,8 @@ export default function Parcerias() {
         <MultiSelect label="Situação" options={["Ativo", "Convertido", "Perdido"]} value={f.situacao} onChange={(v) => set("situacao", v)} />
         <MultiSelect label="Unidade" options={opcoesLead(todos, (l) => l.unidade ?? "")} value={f.unidade} onChange={(v) => set("unidade", v)} />
       </FilterCard>
-      {q.isLoading && <Loading label="Buscando cards no Lever (todas as páginas)..." />}
-      <AvisoCrm />
+      {q.isLoading && <Loading label="Buscando os leads no CRM (todas as páginas)..." />}
+      <AvisoCrm area={q.data} />
       {q.data?.aviso && <Notice tone="info">{q.data.aviso}</Notice>}
       {q.error && <SourceError error={q.error} onRetry={() => q.refetch()} />}
       {q.data && (

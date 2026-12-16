@@ -85,24 +85,26 @@ export function evolucaoMensal(ls: Lead[]) {
 export const vendasLever = (ls: Lead[]) => ls.filter((l) => l.convertido);
 export const somaValor = (ls: Lead[]) => ls.reduce((s, l) => s + l.valor, 0);
 
-export const CAMPOS_QUALIDADE: { chave: string; rotulo: string; ok: (l: Lead) => boolean; soConvertido?: boolean }[] = [
+export const CAMPOS_QUALIDADE: { chave: string; rotulo: string; ok: (l: Lead) => boolean; soConvertido?: boolean; soLever?: boolean }[] = [
   { chave: "responsavel", rotulo: "Responsável", ok: (l) => l.responsavel !== "Sem responsável" },
-  { chave: "potencial", rotulo: "Potencial de Venda", ok: (l) => !!l.potencial },
+  { chave: "potencial", rotulo: "Potencial de Venda", ok: (l) => !!l.potencial, soLever: true },
   { chave: "avaliacao", rotulo: "Data de Avaliação", ok: (l) => !!l.dataAvaliacao },
-  { chave: "interesse", rotulo: "Interesse", ok: (l) => !!l.interesse },
+  { chave: "interesse", rotulo: "Interesse", ok: (l) => !!l.interesse, soLever: true },
   { chave: "unidade", rotulo: "Unidade", ok: (l) => !!l.unidade },
   { chave: "fechamento", rotulo: "Mês de Fechamento", ok: (l) => !!l.mesFechamento, soConvertido: true },
   { chave: "valor", rotulo: "Valor da venda", ok: (l) => l.valor > 0, soConvertido: true },
 ];
+/** Potencial de Venda e Interesse não existem no ClickMassa: não dá para cobrar o preenchimento lá. */
+const seAplica = (c: { soConvertido?: boolean; soLever?: boolean }, l: Lead) => (!c.soConvertido || l.convertido) && !(c.soLever && l.fonte === "clickmassa");
 export function qualidade(ls: Lead[], area?: AreaKey) {
   const v = leadsValidos(ls);
   const usados = CAMPOS_QUALIDADE.filter((c) => !(area && QUALIDADE_SEM_CAMPOS[area]?.includes(c.chave)));
   const campos = usados.map((c) => {
-    const base = c.soConvertido ? v.filter((l) => l.convertido) : v;
+    const base = v.filter((l) => seAplica(c, l));
     const ok = base.filter(c.ok).length;
     return { ...c, total: base.length, preenchidos: ok, pct: base.length ? ratio(ok, base.length) : 100 };
   });
-  const faltantes = v.map((l) => ({ lead: l, faltam: usados.filter((c) => (!c.soConvertido || l.convertido) && !c.ok(l)).map((c) => c.rotulo) })).filter((x) => x.faltam.length);
+  const faltantes = v.map((l) => ({ lead: l, faltam: usados.filter((c) => seAplica(c, l) && !c.ok(l)).map((c) => c.rotulo) })).filter((x) => x.faltam.length);
   return { campos, faltantes };
 }
 

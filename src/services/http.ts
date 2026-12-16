@@ -1,8 +1,8 @@
-export type Source = "belle" | "lever";
+export type Source = "belle" | "lever" | "clickmassa";
 export class ApiError extends Error {
   constructor(public source: Source, public status: number, message: string) { super(message); }
   get friendly() {
-    return this.source === "belle" ? "Não foi possível atualizar os dados do Belle." : "Não foi possível atualizar os dados do Lever.";
+    return `Não foi possível atualizar os dados do ${{ belle: "Belle", lever: "Lever", clickmassa: "ClickMassa" }[this.source]}.`;
   }
 }
 export interface Envelope<T> { data: T; fetchedAt: string; epoch: number; warning?: string }

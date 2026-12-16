@@ -24,6 +24,7 @@ const conferencias = [
   }],
   ["O diagnóstico não mostra chaves", async () => { const t = await (await get("/api/config")).text(); return !t.includes(CHAVE) && !t.includes(SENHA); }],
   ["Lever fora do ar aparece como erro, não como zero", async () => { const r = await get("/api/lever/panels"); return r.status >= 500 && (await r.json()).error === true; }],
+  ["ClickMassa sem chave aparece como erro, não como zero", async () => { const r = await get("/api/clickmassa/leads/sdr"); return r.status >= 500 && (await r.json()).error === true; }],
   ["ClickMassa sem chave não aparece como conectado", async () => (await (await get("/api/clickmassa/status")).json()).conectado === false],
 ];
 

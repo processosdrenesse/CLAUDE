@@ -33,6 +33,21 @@ export async function copiaAtiva(base = BASE()): Promise<CopiaLever | null> {
   try { nome = (await fs.readFile(path.join(base, PONTEIRO), "utf8")).trim(); }
   catch (e) { if ((e as NodeJS.ErrnoException).code === "ENOENT") return null; throw e; }
   if (!NOME_VALIDO.test(nome)) throw new Error("Cópia do Lever: arquivo de ativação inválido");
+  return abrir(base, nome);
+}
+
+/** Cópia em uso ou, se nenhuma estiver ativa, a completa mais recente. Serve só para consulta; não muda o que o painel lê. */
+export async function copiaParaConsulta(base = BASE()): Promise<CopiaLever | null> {
+  const ativa = await copiaAtiva(base); if (ativa) return ativa;
+  const nomes = (await fs.readdir(base, { withFileTypes: true }).catch(() => [])).filter((d) => d.isDirectory() && /^20[\w-]+$/.test(d.name)).map((d) => d.name).sort().reverse();
+  for (const n of nomes) {
+    const m = await fs.readFile(path.join(base, n, "manifesto.json"), "utf8").then((t) => JSON.parse(t) as Manifesto).catch(() => null);
+    if (m?.completo) return abrir(base, n);
+  }
+  return null;
+}
+
+async function abrir(base: string, nome: string): Promise<CopiaLever> {
   const pasta = path.join(base, nome);
   let m: Manifesto;
   try { m = JSON.parse(await fs.readFile(path.join(pasta, "manifesto.json"), "utf8")) as Manifesto; }
