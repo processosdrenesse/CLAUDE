@@ -1,0 +1,43 @@
+# Testes: roda em cada proposta de mudança (Pull Request) e antes de cada publicação em homologação.
+# O resultado, em português, aparece no resumo da execução ("Summary").
+name: Testes
+
+on:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    name: Conferir o painel
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Instalar
+        run: npm ci
+      - name: Nenhuma senha ou chave no código
+        run: node .github/scripts/procurar-segredos.mjs
+      - name: Código sem erros de tipo
+        run: npm run typecheck
+      - name: Regras de negócio
+        run: >-
+          npx tsx --test
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=./.github/scripts/resumo-testes.mjs --test-reporter-destination="$GITHUB_STEP_SUMMARY"
+          src/lib/__tests__/*.test.ts
+      - name: Site compila
+        run: npm run build
+      - name: Painel abre e pede senha
+        run: node .github/scripts/conferir-painel.mjs
+      - name: Scripts do servidor
+        run: |
+          for f in deploy/*.sh; do bash -n "$f"; done
+          bash .github/scripts/testar-servidor.sh

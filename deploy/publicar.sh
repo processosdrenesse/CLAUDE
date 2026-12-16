@@ -1,6 +1,7 @@
 #!/bin/bash
 # Publica um commit num ambiente do painel.
 #   uso (root): drenesse-publicar <homologacao|producao> <commit>
+#               drenesse-publicar <homologacao|producao> tarefa <nome>   (lista em deploy/publicar-ssh.sh)
 # Os segredos chegam pelo stdin, uma linha CHAVE=valor cada (vindos do GitHub Actions). Sem stdin, mantém os do .env atual.
 # Instalado como /usr/local/sbin/drenesse-publicar (root:root 755) pelo setup-vps.sh.
 set -euo pipefail
@@ -12,32 +13,56 @@ case "$AMB" in
   homologacao) PORTA=8788 ;;
   *) echo "ambiente inválido (use homologacao ou producao)" >&2; exit 2 ;;
 esac
-[[ "$SHA" =~ ^[0-9a-f]{7,40}$ ]] || { echo "commit inválido" >&2; exit 2; }
+TAREFA=""
+if [ "$SHA" = tarefa ]; then
+  TAREFA="${3:-}"
+  [[ "$TAREFA" =~ ^[a-z]+(-[a-z]+)*$ ]] || { echo "tarefa inválida" >&2; exit 2; }
+else
+  [[ "$SHA" =~ ^[0-9a-f]{7,40}$ ]] || { echo "commit inválido" >&2; exit 2; }
+fi
 
 DIR=/opt/drenesse/$AMB
 DADOS=/var/lib/drenesse
 [ -d "$DIR/.git" ] || { echo "$DIR não existe; rode o deploy/setup-vps.sh" >&2; exit 1; }
 exec 9>"/run/lock/drenesse-publicar-$AMB.lock"
-flock -w 900 9 || { echo "outra publicação de $AMB em andamento" >&2; exit 1; }
+flock -w 900 9 || { echo "outra publicação ou tarefa de $AMB em andamento" >&2; exit 1; }
 
 # comandos fixos executados como o usuário do serviço (AMB e SHA já validados acima)
 como() { runuser -u drenesse -- env HOME="$DADOS" APP_AMBIENTE="$AMB" bash -c "cd '$DIR' && $1"; }
 
+reiniciar() {
+  systemctl restart "drenesse-painel@$AMB"
+  for i in $(seq 1 30); do
+    curl -fsS -o /dev/null "http://127.0.0.1:$PORTA/api/health" 2>/dev/null && return 0
+    sleep 1
+  done
+  echo "o painel não respondeu em 127.0.0.1:$PORTA (detalhe no servidor: journalctl -u drenesse-painel@$AMB)" >&2
+  return 1
+}
+
+if [ -n "$TAREFA" ]; then
+  if [ "$TAREFA" = reiniciar ]; then reiniciar || exit 1; echo "✅ Painel reiniciado e respondendo"; exit 0; fi
+  [ -f "$DIR/deploy/tarefas.sh" ] || { echo "publique uma versão mais nova em $AMB antes de usar as tarefas" >&2; exit 1; }
+  if [ "$TAREFA" = situacao ]; then echo "- Serviço: $(systemctl is-active "drenesse-painel@$AMB" || true)"; fi
+  como "bash deploy/tarefas.sh '$TAREFA'"
+  exit 0
+fi
+
 echo "== $AMB: publicando $SHA"
 
-# 1) segredos: só as chaves conhecidas
+# 1) segredos: só nomes terminados em _TOKEN ou _PASSWORD (uma chave nova não exige reinstalar este script)
 SEG=$(mktemp); NOVO=$(mktemp); trap 'rm -f "$SEG" "$NOVO"' EXIT
 if [ ! -t 0 ]; then
   while IFS= read -r linha || [ -n "$linha" ]; do
     chave="${linha%%=*}"; valor="${linha#*=}"
-    case "$chave" in BELLE_API_TOKEN|LEVER_API_TOKEN|BELLE_BI_TOKEN|CLICKMASSA_API_TOKEN|DASHBOARD_PASSWORD) ;; *) continue ;; esac
+    [[ "$chave" =~ ^[A-Z][A-Z0-9_]*_(TOKEN|PASSWORD)$ ]] || continue
     [ -n "$valor" ] || continue
     if [[ "$valor" == *"'"* && "$valor" == *'"'* ]]; then echo "$chave tem aspas simples e duplas; troque o valor" >&2; exit 2; fi
     if [[ "$valor" == *"'"* ]]; then printf '%s="%s"\n' "$chave" "$valor"; else printf "%s='%s'\n" "$chave" "$valor"; fi >> "$SEG"
   done
 fi
 if [ ! -s "$SEG" ] && [ -f "$DIR/.env" ]; then
-  grep -E '^(BELLE_API_TOKEN|LEVER_API_TOKEN|BELLE_BI_TOKEN|CLICKMASSA_API_TOKEN|DASHBOARD_PASSWORD)=' "$DIR/.env" > "$SEG" || true
+  grep -E '^[A-Z][A-Z0-9_]*_(TOKEN|PASSWORD)=' "$DIR/.env" > "$SEG" || true
   echo "   (sem segredos no stdin: mantidos os do .env atual)"
 fi
 
@@ -63,12 +88,7 @@ install -o drenesse -g drenesse -m 600 "$NOVO" "$DIR/.env"
 
 # 5) reinicia e confere
 systemctl enable --quiet "drenesse-painel@$AMB"
-systemctl restart "drenesse-painel@$AMB"
-for i in $(seq 1 30); do
-  curl -fsS -o /dev/null "http://127.0.0.1:$PORTA/api/health" 2>/dev/null && break
-  [ "$i" = 30 ] && { echo "o painel não respondeu em 127.0.0.1:$PORTA" >&2; journalctl -u "drenesse-painel@$AMB" -n 40 --no-pager >&2; exit 1; }
-  sleep 1
-done
+reiniciar || exit 1
 echo "   painel no ar em 127.0.0.1:$PORTA"
 
 # 6) primeira vez: carga inicial do quadro Avaliação × Cabine (~10 min, em segundo plano)

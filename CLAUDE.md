@@ -380,8 +380,17 @@ A Vercel parou de publicar e o TI saiu dela. Em 08/10/2026 o painel foi para o *
   1. A equipe não é de desenvolvimento: **quem testa é o Claude, localmente**, antes de qualquer publicação.
   2. Vai para homologação (faixa laranja "HOMOLOGAÇÃO" e versão no rodapé), onde se confere o resultado.
   3. Com o "ok" da gestão na conversa, roda-se Produção. Sem esse "ok", não publique.
+- **Ciclo de cada mudança (CI/CD):** branch → Pull Request → "Testes" verde → ok da gestão → merge (publica em
+  homologação) → conferência → Actions → Produção. Nunca envie direto para a branch padrão. O resumo dos testes sai em
+  português, na própria execução.
 - **Workflows:**
-  - `.github/workflows/homologacao.yml`: `npm ci`, typecheck, test, build, depois publicação via SSH;
+  - `.github/workflows/testes.yml`: roda em todo Pull Request e antes de publicar em homologação: chaves no código, tipos,
+    regras de negócio, build, painel ligado com senha (`.github/scripts/conferir-painel.mjs`) e scripts do servidor;
+  - `.github/workflows/servidor.yml` (Actions → **Servidor**): tarefas do VPS sem terminal: `situacao`, `reiniciar`,
+    `quadro-recalcular`, `lever-copiar`, `lever-conferir`, `lever-ativar`, `lever-desativar`. Para criar outra, inclua o nome
+    em `deploy/tarefas.sh`, `deploy/publicar-ssh.sh` e no workflow. ⚠️ O registro do Actions é **público**: a tarefa só pode
+    mostrar sucesso/falha e o motivo geral; o detalhe fica no servidor, em `.cache/tarefas`;
+  - `.github/workflows/homologacao.yml`: os mesmos testes, depois publicação via SSH;
   - `.github/workflows/producao.yml`: `workflow_dispatch`; o commit padrão é o da branch.
 - **Secrets no GitHub** (só os nomes; os valores nunca vão para o repositório):
   - Repository: `BELLE_API_TOKEN`, `BELLE_BI_TOKEN`, `LEVER_API_TOKEN`, `DASHBOARD_PASSWORD`, `VPS_HOST`,
@@ -403,8 +412,9 @@ A Vercel parou de publicar e o TI saiu dela. Em 08/10/2026 o painel foi para o *
   - o usuário `deploy` tem uma chave por ambiente, com comando forçado `/usr/local/sbin/drenesse-publicar-ssh`;
   - `/usr/local/sbin/drenesse-publicar <ambiente> <commit>` (root) faz `git checkout`,
     `npm ci --include=dev`, build, grava o `.env`, reinicia e confere `/api/health`;
-  - esses dois scripts são **cópias** instaladas pelo setup. Mudar `deploy/publicar*.sh` no repositório só
-    vale depois de reinstalar.
+  - esses dois scripts são **cópias** instaladas pelo setup. Mudar `deploy/publicar.sh` ou `publicar-ssh.sh` no
+    repositório só vale depois de reinstalar, de propósito: eles rodam como root. `deploy/tarefas.sh` e chaves novas
+    (`*_TOKEN`, `*_PASSWORD`) não exigem reinstalar.
 - **HTTPS:** o Caddy roda no contêiner Docker **`n8n-caddy`**, junto com o n8n e outros sistemas.
   - O arquivo é `/opt/n8n/Caddyfile`. Os blocos do painel fazem `reverse_proxy 172.18.0.1:8787/8788` (gateway
     da rede `n8n_default`).
@@ -451,6 +461,7 @@ A Vercel parou de publicar e o TI saiu dela. Em 08/10/2026 o painel foi para o *
 | 15/12 | — | Ferramenta de cópia do histórico do Lever e leitura do painel pela cópia, para o painel continuar funcionando depois de 28/12. Desligada por padrão: sem ativação, nada muda |
 | 15/12 | — | Telas do CRM avisam que o ClickMassa é o CRM desde 14/12 e que os números ainda são do Lever; o rodapé mostra "ClickMassa conectado" só quando o servidor consegue consultar a API |
 | 16/12 | — | Produção separada de homologação: chave com nome próprio e trava que impede o workflow Produção de publicar em homologação |
+| 16/12 | — | Ciclo de CI/CD: testes visíveis em cada Pull Request e tarefas do servidor pelo GitHub, sem terminal |
 
 Consultas pontuais feitas sem mexer no site:
 - faturamento 2026 até 26/09;
@@ -464,12 +475,9 @@ Consultas pontuais feitas sem mexer no site:
 
 - [ ] **Fim do Lever em 28/12/2026:** cópia definitiva em 23/12 e ativação nos dois ambientes antes do dia 28
   (`docs/sessoes/conexao-clickmassa/AMARRACAO.md`).
-- [ ] **Produção:**
-  1. No Environment `producao` (já criado), cadastrar o secret `VPS_SSH_KEY_PRODUCAO` = conteúdo de
-     `/root/drenesse-chave-producao` no VPS.
-  2. Rodar Actions → Produção.
-  3. Conferir `https://painel.drenesse.com.br/api/health`.
-  4. Depois, apagar as chaves do VPS: `sudo shred -u /root/drenesse-chave-*`.
+- [x] **Produção** no ar desde 16/12/2026. Falta apagar as chaves do VPS: `sudo shred -u /root/drenesse-chave-homologacao
+  /root/drenesse-chave-producao` (mantenha os `.pub`).
+- [ ] Reinstalar `deploy/publicar.sh` e `deploy/publicar-ssh.sh` no VPS para as tarefas do Actions → Servidor funcionarem.
 - [ ] Os Environments `Preview` e `Production` do GitHub são sobras da Vercel e podem ser apagados.
 - [ ] Desligar o projeto antigo da Vercel e remover `vercel.json`/`api/`, **só quando a usuária pedir**.
 - [ ] O `README.md` ainda cita o cron da Vercel e o Vercel Blob para o quadro. No VPS, valem os timers e o
