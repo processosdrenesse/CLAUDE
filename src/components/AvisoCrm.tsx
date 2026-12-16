@@ -19,8 +19,8 @@ export function AvisoCrm() {
   const conectado = useClickmassa();
   return (
     <Notice tone="info">
-      Desde 14/12/2026 o CRM é o ClickMassa{conectado ? ", já conectado a este painel" : ""}. Os números desta página ainda vêm do
-      Lever e não incluem os leads do ClickMassa.
+      Desde 14/12/2026 o CRM é o ClickMassa{conectado ? ", já conectado a este painel" : ""}. Os números do CRM nesta página ainda vêm
+      do Lever e não incluem os leads do ClickMassa.
     </Notice>
   );
 }

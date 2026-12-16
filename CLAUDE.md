@@ -462,6 +462,7 @@ A Vercel parou de publicar e o TI saiu dela. Em 08/10/2026 o painel foi para o *
 | 15/12 | — | Telas do CRM avisam que o ClickMassa é o CRM desde 14/12 e que os números ainda são do Lever; o rodapé mostra "ClickMassa conectado" só quando o servidor consegue consultar a API |
 | 16/12 | — | Produção separada de homologação: chave com nome próprio e trava que impede o workflow Produção de publicar em homologação |
 | 16/12 | — | Ciclo de CI/CD: testes visíveis em cada Pull Request e tarefas do servidor pelo GitHub, sem terminal |
+| 16/12 | — | Correções da revisão: cópia do Lever não aceita leitura com falha ou exclusão no meio, ativação recusa pasta com nome inválido, e ClickMassa lento não trava mais o botão Atualizar dados |
 
 Consultas pontuais feitas sem mexer no site:
 - faturamento 2026 até 26/09;

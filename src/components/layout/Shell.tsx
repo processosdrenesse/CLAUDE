@@ -29,7 +29,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const path = useRouterState({ select: (s) => s.location.pathname });
   const qc = useQueryClient();
-  const fetching = useIsFetching();
+  const fetching = useIsFetching({ predicate: (q) => q.queryKey[0] !== "clickmassa" }); // o teste de conexão não trava o botão
   const clickmassa = useClickmassa();
   const [busy, setBusy] = useState(false);
   const [, tick] = useState(0);

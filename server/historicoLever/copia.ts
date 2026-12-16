@@ -1,5 +1,7 @@
 // Cópia única do histórico do Lever (a assinatura termina em 28/12/2026). Só lê o Lever; grava em disco.
-// Para remover: apague esta pasta e src/lib/__tests__/historicoLever.test.ts.
+// Para remover: apague esta pasta e src/lib/__tests__/historicoLever.test.ts, e tire os usos de copiaAtiva/avisoCopia em
+// server/lever.ts, server/app.ts e server/avaliacaoCabine/coleta.ts, o `aviso` em src/services/lever/api.ts, src/hooks/queries.ts
+// e nas páginas do Lever, e as tarefas lever-* em deploy/ e .github/workflows/servidor.yml.
 // A cópia tem telefones e e-mails de clientes: nunca vai para o git nem para pasta sincronizada.
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
@@ -17,22 +19,26 @@ const TAMANHO = 100;
 const TENTATIVAS = 3;
 
 /**
- * Lê todas as páginas. O Lever continua em uso durante a cópia, então o total pode mudar no meio: a leitura vale
- * quando a quantidade de registros únicos fica entre o total do início e o do fim. Fora disso, lê tudo de novo.
+ * Lê todas as páginas. O Lever continua em uso durante a cópia, e o total pode mudar no meio:
+ *   • total subiu: entrou registro novo, que só empurra os outros para a frente; nada se perde;
+ *   • total caiu: um registro saiu e outro pode ter pulado para uma página já lida; lê tudo de novo;
+ *   • página vazia antes do fim: resposta com defeito; lê tudo de novo.
+ * Vale quando nada disso aconteceu e os registros únicos ficam entre o total do início e o do fim.
  */
-export async function lerTudo(pagina: (n: number) => Promise<Pagina>): Promise<{ itens: { id: string }[]; total: number; completo: boolean }> {
+export async function lerTudo(pagina: (n: number) => Promise<Pagina>, pausaMs = 0): Promise<{ itens: { id: string }[]; total: number; completo: boolean }> {
   let melhor: { itens: { id: string }[]; total: number; completo: boolean } | null = null;
   for (let t = 0; t < TENTATIVAS; t++) {
+    if (t && pausaMs) await new Promise((r) => setTimeout(r, pausaMs));
     const unicos = new Map<string, { id: string }>();
-    const primeira = await pagina(1);
-    let ultima = primeira;
-    for (const c of primeira.items) unicos.set(c.id, c);
-    for (let n = 2; n <= ultima.totalPages; n++) {
-      ultima = await pagina(n);
-      for (const c of ultima.items) unicos.set(c.id, c);
+    let inicio = 0, total = 0, integra = true;
+    for (let n = 1, paginas = 1; n <= paginas; n++) {
+      const p = await pagina(n);
+      if (n === 1) inicio = total = p.totalItems;
+      if (!Array.isArray(p.items) || !(p.totalItems >= total) || (!p.items.length && p.totalItems > 0)) { integra = false; break; }
+      for (const x of p.items) unicos.set(x.id, x);
+      total = p.totalItems; paginas = p.totalPages;
     }
-    const min = Math.min(primeira.totalItems, ultima.totalItems), max = Math.max(primeira.totalItems, ultima.totalItems);
-    const r = { itens: [...unicos.values()], total: ultima.totalItems, completo: unicos.size >= min && unicos.size <= max };
+    const r = { itens: [...unicos.values()], total, completo: integra && unicos.size >= inicio && unicos.size <= total };
     if (r.completo) return r;
     if (!melhor || r.itens.length > melhor.itens.length) melhor = r;
   }
@@ -50,7 +56,7 @@ export function validarDestino(destino: string, raizRepo: string): string {
 
 const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
 
-export async function copiar(o: { ler: Ler; destino: string; agora?: () => Date; log?: (s: string) => void }): Promise<{ pasta: string; manifesto: Manifesto }> {
+export async function copiar(o: { ler: Ler; destino: string; agora?: () => Date; log?: (s: string) => void; pausaMs?: number }): Promise<{ pasta: string; manifesto: Manifesto }> {
   const agora = o.agora ?? (() => new Date()), log = o.log ?? (() => {});
   const inicio = agora(), nome = inicio.toISOString().slice(0, 19).replace(/[:]/g, "");
   const parcial = path.join(o.destino, `${nome}.parcial`), final = path.join(o.destino, nome);
@@ -64,7 +70,7 @@ export async function copiar(o: { ler: Ler; destino: string; agora?: () => Date;
     log(`${titulo}: ${itens.length} de ${totalLever}${completo ? "" : "  <-- NÃO FECHOU"}`);
   };
 
-  const paineis = await lerTudo((n) => o.ler({ caminho: "crm/v1/panel", params: { pageNumber: n, pageSize: TAMANHO } }) as Promise<Pagina>);
+  const paineis = await lerTudo((n) => o.ler({ caminho: "crm/v1/panel", params: { pageNumber: n, pageSize: TAMANHO } }) as Promise<Pagina>, o.pausaMs);
   // painéis pessoais (USER) são listas particulares dos usuários e ficam fora
   const daEmpresa = (paineis.itens as { id: string; title?: string; scope?: string }[]).filter((p) => p.scope !== "USER");
   const detalhes: unknown[] = [];
@@ -72,20 +78,26 @@ export async function copiar(o: { ler: Ler; destino: string; agora?: () => Date;
     const d: Record<string, unknown> = { ...p };
     for (const inc of ["Steps", "Tags"]) d[inc.toLowerCase()] = await o.ler({ caminho: `crm/v1/panel/${p.id}`, params: { includeDetails: inc } });
     try { d.customFields = await o.ler({ caminho: `crm/v1/panel/${p.id}/custom-fields` }); }
-    catch (e) { avisos.push(`Campos do painel ${p.title}: ${(e as Error).message}`.slice(0, 200)); }
+    catch (e) {
+      if ((e as { status?: number }).status !== 404) throw e; // só "não existe" é opcional; instabilidade interrompe a cópia
+      avisos.push(`Campos do painel ${p.title}: ${(e as Error).message}`.slice(0, 200));
+    }
     detalhes.push(d);
   }
-  await gravar("Painéis", "paineis.json.gz", detalhes, daEmpresa.length, paineis.completo);
+  await gravar("Painéis", "paineis.json.gz", detalhes, daEmpresa.length, paineis.completo && daEmpresa.length > 0);
+  // quantos cards o próprio painel diz ter: pega a lista que volta vazia por defeito
+  const esperados = (id: string) => ((detalhes as { id: string; steps?: { steps?: { cardCount?: number }[] } }[]).find((d) => d.id === id)?.steps?.steps ?? [])
+    .reduce((s, f) => s + (f.cardCount ?? 0), 0);
 
   const agentes = await o.ler({ caminho: "core/v1/agent", params: { pageSize: TAMANHO } }) as unknown[];
   await gravar("Usuários", "usuarios.json.gz", agentes, agentes.length, agentes.length < TAMANHO);
 
   for (const p of daEmpresa) {
-    const r = await lerTudo((n) => o.ler({ caminho: "crm/v1/panel/card", params: { panelId: p.id, pageNumber: n, pageSize: TAMANHO, includeDetails: "CustomFields" } }) as Promise<Pagina>);
-    await gravar(`Cards: ${p.title}`, `cards-${p.id}.json.gz`, r.itens, r.total, r.completo);
+    const r = await lerTudo((n) => o.ler({ caminho: "crm/v1/panel/card", params: { panelId: p.id, pageNumber: n, pageSize: TAMANHO, includeDetails: "CustomFields" } }) as Promise<Pagina>, o.pausaMs);
+    await gravar(`Cards: ${p.title}`, `cards-${p.id}.json.gz`, r.itens, r.total, r.completo && (r.itens.length > 0 || esperados(p.id) === 0));
   }
-  const contatos = await lerTudo((n) => o.ler({ caminho: "core/v1/contact/filter", corpo: { pageSize: TAMANHO, pageNumber: n } }) as Promise<Pagina>);
-  await gravar("Contatos", "contatos.json.gz", contatos.itens, contatos.total, contatos.completo);
+  const contatos = await lerTudo((n) => o.ler({ caminho: "core/v1/contact/filter", corpo: { pageSize: TAMANHO, pageNumber: n } }) as Promise<Pagina>, o.pausaMs);
+  await gravar("Contatos", "contatos.json.gz", contatos.itens, contatos.total, contatos.completo && contatos.itens.length > 0);
 
   const manifesto: Manifesto = {
     versao: 1, iniciadoEm: inicio.toISOString(), concluidoEm: agora().toISOString(),

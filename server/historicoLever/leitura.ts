@@ -9,6 +9,7 @@ import { conferir, validarDestino, type Manifesto } from "./copia.ts";
 type Any = Record<string, any>;
 export const BASE = () => path.resolve(".cache/historico-lever");
 export const PONTEIRO = "ATIVA";
+const NOME_VALIDO = /^[\w-]+$/;
 
 export interface CopiaLever {
   nome: string;
@@ -31,7 +32,7 @@ export async function copiaAtiva(base = BASE()): Promise<CopiaLever | null> {
   let nome: string;
   try { nome = (await fs.readFile(path.join(base, PONTEIRO), "utf8")).trim(); }
   catch (e) { if ((e as NodeJS.ErrnoException).code === "ENOENT") return null; throw e; }
-  if (!/^[\w-]+$/.test(nome)) throw new Error("Cópia do Lever: arquivo de ativação inválido");
+  if (!NOME_VALIDO.test(nome)) throw new Error("Cópia do Lever: arquivo de ativação inválido");
   const pasta = path.join(base, nome);
   let m: Manifesto;
   try { m = JSON.parse(await fs.readFile(path.join(pasta, "manifesto.json"), "utf8")) as Manifesto; }
@@ -46,7 +47,7 @@ export async function copiaAtiva(base = BASE()): Promise<CopiaLever | null> {
   };
   return {
     nome, dadosAte: m.iniciadoEm,
-    aviso: `Lever encerrado: estas informações vão até ${dataBr(m.iniciadoEm)} e não mudam mais.`,
+    aviso: `Dados do Lever copiados em ${dataBr(m.iniciadoEm)}. O que mudou no Lever depois disso não aparece aqui.`,
     paineis: () => ler("paineis.json.gz"),
     cards: (id) => ler(`cards-${id}.json.gz`),
     usuarios: () => ler("usuarios.json.gz"),
@@ -60,8 +61,17 @@ export async function ativar(copia: string, base = BASE()): Promise<string> {
   if (problemas.length) throw new Error(`Cópia com problemas, nada foi ativado:\n${problemas.join("\n")}`);
   validarDestino(base, process.cwd());
   const nome = path.basename(path.resolve(copia)), destino = path.join(base, nome);
-  if (path.resolve(copia) !== destino) await fs.cp(copia, destino, { recursive: true });
+  if (!NOME_VALIDO.test(nome)) throw new Error(`Nome de pasta inválido ("${nome}"): use só letras, números, _ e -. Nada foi ativado.`);
+  if (path.resolve(copia) !== destino) {
+    await fs.cp(copia, destino, { recursive: true });
+    const depois = await conferir(destino);
+    if (depois.length) throw new Error(`A cópia chegou com problemas, nada foi ativado:\n${depois.join("\n")}`);
+  }
   await fs.writeFile(path.join(base, PONTEIRO), nome);
   return nome;
 }
-export const desativar = (base = BASE()) => fs.rm(path.join(base, PONTEIRO), { force: true });
+/** Volta para a API. Devolve false se não havia cópia ativa nesta pasta. */
+export async function desativar(base = BASE()): Promise<boolean> {
+  try { await fs.rm(path.join(base, PONTEIRO)); return true; }
+  catch (e) { if ((e as NodeJS.ErrnoException).code === "ENOENT") return false; throw e; }
+}

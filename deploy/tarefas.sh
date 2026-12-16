@@ -30,6 +30,12 @@ case "$TAREFA" in
     echo "- Versão: $(git rev-parse --short=7 HEAD)"
     Q=.cache/avaliacao-cabine/resultado.json
     if [ -f "$Q" ]; then echo "- Quadro Avaliação × Cabine: atualizado em $(TZ=America/Fortaleza date -r "$Q" '+%d/%m/%Y às %H:%M')"; else echo "- Quadro Avaliação × Cabine: ainda não calculado"; fi
+    SERVICO="drenesse-quadro@${APP_AMBIENTE:-}.service"
+    case "$(systemctl is-active "$SERVICO" 2>/dev/null || true)" in
+      activating|active) echo "- Atualização do quadro: em andamento" ;;
+      failed) echo "- Atualização do quadro: ❌ a última falhou" ;;
+      *) echo "- Atualização do quadro: parada (roda todo dia de manhã)" ;;
+    esac
     U=$(ultima_copia)
     if [ -n "$U" ]; then echo "- Última cópia do Lever: $(basename "$U")"; else echo "- Última cópia do Lever: nenhuma"; fi
     if [ -f "$COPIAS/ATIVA" ]; then echo "- Painel lê: a cópia do Lever"; else echo "- Painel lê: o Lever ao vivo"; fi
@@ -38,6 +44,8 @@ case "$TAREFA" in
   lever-copiar) rodar "Cópia do Lever" "$TSX" server/historicoLever/cli.ts "$COPIAS" ;;
   lever-conferir) copia_ou_sair; rodar "Conferência da cópia" "$TSX" server/historicoLever/cli.ts --conferir "$COPIA" ;;
   lever-ativar) copia_ou_sair; rodar "Ativação da cópia" "$TSX" server/historicoLever/cli.ts --ativar "$COPIA" ;;
-  lever-desativar) rodar "Volta ao Lever ao vivo" "$TSX" server/historicoLever/cli.ts --desativar ;;
+  lever-desativar)
+    [ -f "$COPIAS/ATIVA" ] || { echo "✅ O painel já lê o Lever ao vivo; nada a mudar"; exit 0; }
+    rodar "Volta ao Lever ao vivo" "$TSX" server/historicoLever/cli.ts --desativar ;;
   *) echo "tarefa desconhecida" >&2; exit 2 ;;
 esac
