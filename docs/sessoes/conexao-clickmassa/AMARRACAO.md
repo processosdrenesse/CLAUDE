@@ -71,8 +71,8 @@ node_modules/.bin/tsx server/historicoLever/cli.ts --desativar                  
 - S03 programada em branch própria.
 - S02 e S02B publicadas em homologação, sem ativar a cópia. A equipe usa homologação no dia a dia: ativar a cópia lá só
   depois que o painel oficial estiver no ar e em uso.
-- Environment `producao` criado no GitHub **sem aprovador**, por decisão da gestão. Falta o secret `VPS_SSH_KEY` próprio. Não
-  rodar o workflow Produção antes disso: ele usaria a chave de homologação.
+- Environment `producao` criado no GitHub **sem aprovador**, por decisão da gestão. Falta o secret
+  `VPS_SSH_KEY_PRODUCAO`. Desde 16/12, sem ele o workflow Produção para com erro.
 - Teste de conexão com o ClickMassa e aviso nas telas.
 
 ## Pendências

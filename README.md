@@ -50,22 +50,21 @@ src/services (normalização) → src/domain (regras/indicadores) → src/pages 
 | Ambiente | Endereço | Atualiza quando |
 |---|---|---|
 | **Homologação** | https://homolog.painel.drenesse.com.br | a cada envio para a branch `claude/bold-feynman-5l91wk` (automático) |
-| **Produção** | https://painel.drenesse.com.br | alguém roda **Actions → Produção → Run workflow** e o responsável pelo VPS **aprova** |
+| **Produção** | https://painel.drenesse.com.br | alguém roda **Actions → Produção → Run workflow**, depois do ok da gestão |
 
 - **Testar:** envie para a branch, espere o Actions "Homologação" ficar verde e teste no endereço de
   homologação. Ele mostra a faixa amarela HOMOLOGAÇÃO e, no rodapé do menu, a versão (commit).
 - **Levar para produção:** Actions → **Produção** → *Run workflow*. Se o campo ficar vazio, vai o último
-  commit da branch, que é o que está em homologação. O job fica parado em "Waiting" até o revisor do
-  Environment `producao` aprovar.
+  commit da branch, que é o que está em homologação. Não há etapa de aprovação no GitHub.
 - **Trocar a chave do Belle** (vence a cada 2 semanas):
   1. Settings → Secrets and variables → Actions → `BELLE_API_TOKEN`;
   2. rode de novo a publicação: Actions → Homologação → *Run workflow*, e Produção do mesmo jeito.
 - **Segredos no GitHub:**
   - Repositório: `VPS_HOST`, `VPS_PORT`, `VPS_USER`, `VPS_KNOWN_HOSTS`, `BELLE_API_TOKEN`,
-    `LEVER_API_TOKEN`, `BELLE_BI_TOKEN`.
-  - Por Environment (`homologacao` e `producao`): `VPS_SSH_KEY` e `DASHBOARD_PASSWORD`.
-  - Cada ambiente tem a sua chave SSH, e a chave de produção só publica produção. Por isso produção não
-    tem como ser publicada sem a aprovação.
+    `LEVER_API_TOKEN`, `BELLE_BI_TOKEN`, `CLICKMASSA_API_TOKEN`, `DASHBOARD_PASSWORD` (a mesma senha nos dois
+    ambientes) e `VPS_SSH_KEY` (chave de homologação).
+  - Environment `producao`: `VPS_SSH_KEY_PRODUCAO`. Cada chave só publica o seu ambiente; sem a de produção, o
+    workflow Produção para com erro.
 - **No VPS** (montado uma vez com `sudo bash deploy/setup-vps.sh`):
   - `/opt/drenesse/{producao,homologacao}`: serviços `drenesse-painel@producao` (porta 8787) e
     `drenesse-painel@homologacao` (8788), só em 127.0.0.1, atrás do Caddy (`deploy/Caddyfile.exemplo`).
