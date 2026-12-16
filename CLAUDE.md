@@ -373,22 +373,21 @@ A Vercel parou de publicar e o TI saiu dela. Em 08/10/2026 o painel foi para o *
 
 | Ambiente | Endereço | Atualiza quando |
 |---|---|---|
-| **Homologação** | https://homolog.painel.drenesse.com.br | a cada push na branch `claude/bold-feynman-5l91wk` (branch padrão), automático |
-| **Produção** | https://painel.drenesse.com.br | Actions → **Produção** → *Run workflow* + **aprovação** do responsável pelo VPS no Environment `producao` |
+| **Homologação** (conferência antes de publicar) | https://homolog.painel.drenesse.com.br | a cada push na branch `claude/bold-feynman-5l91wk` (branch padrão), automático |
+| **Produção** (painel oficial da equipe) | https://painel.drenesse.com.br | Actions → **Produção** → *Run workflow*, sem etapa de aprovação no GitHub |
 
 - **Fluxo combinado:**
-  1. A usuária testa à vontade em homologação, que tem a faixa laranja "HOMOLOGAÇÃO" e a versão (commit) no
-     rodapé do menu.
-  2. Só depois de ela aprovar, pede-se produção.
-  3. O responsável pelo VPS aprova no GitHub.
+  1. A equipe não é de desenvolvimento: **quem testa é o Claude, localmente**, antes de qualquer publicação.
+  2. Vai para homologação (faixa laranja "HOMOLOGAÇÃO" e versão no rodapé), onde se confere o resultado.
+  3. Com o "ok" da gestão na conversa, roda-se Produção. Sem esse "ok", não publique.
 - **Workflows:**
   - `.github/workflows/homologacao.yml`: `npm ci`, typecheck, test, build, depois publicação via SSH;
   - `.github/workflows/producao.yml`: `workflow_dispatch`; o commit padrão é o da branch.
 - **Secrets no GitHub** (só os nomes; os valores nunca vão para o repositório):
   - Repository: `BELLE_API_TOKEN`, `BELLE_BI_TOKEN`, `LEVER_API_TOKEN`, `DASHBOARD_PASSWORD`, `VPS_HOST`,
     `VPS_PORT`, `VPS_USER` (= `deploy`), `VPS_KNOWN_HOSTS` e `VPS_SSH_KEY` (chave de **homologação**).
-  - Environment `producao`: `VPS_SSH_KEY` próprio (chave de **produção**) e revisor obrigatório. **Ainda não
-    criado** (ver pendências).
+  - Environment `producao`: `VPS_SSH_KEY_PRODUCAO` (chave de **produção**), sem revisor, por decisão da gestão em
+    15/12/2026. Sem esse secret, ou se ele for igual à chave de homologação, o workflow para com erro.
   - Trocar um token: atualize o Secret e rode de novo Actions → Homologação (e Produção). O `.env` do VPS só
     muda numa nova publicação.
 - **DNS** (HostGator, Editor de Zona): registros A `painel` e `homolog.painel` → IP do VPS.
@@ -451,6 +450,7 @@ A Vercel parou de publicar e o TI saiu dela. Em 08/10/2026 o painel foi para o *
 | 27/11 | — | Agendamentos: sessão do BI encerrada (BI responde 0 registros sem erro) agora vira aviso de token expirado e cai para a API de integração, em vez de zerar a tela |
 | 15/12 | — | Ferramenta de cópia do histórico do Lever e leitura do painel pela cópia, para o painel continuar funcionando depois de 28/12. Desligada por padrão: sem ativação, nada muda |
 | 15/12 | — | Telas do CRM avisam que o ClickMassa é o CRM desde 14/12 e que os números ainda são do Lever; o rodapé mostra "ClickMassa conectado" só quando o servidor consegue consultar a API |
+| 16/12 | — | Produção separada de homologação: chave com nome próprio e trava que impede o workflow Produção de publicar em homologação |
 
 Consultas pontuais feitas sem mexer no site:
 - faturamento 2026 até 26/09;
@@ -465,11 +465,9 @@ Consultas pontuais feitas sem mexer no site:
 - [ ] **Fim do Lever em 28/12/2026:** cópia definitiva em 23/12 e ativação nos dois ambientes antes do dia 28
   (`docs/sessoes/conexao-clickmassa/AMARRACAO.md`).
 - [ ] **Produção:**
-  1. Criar o Environment `producao` em GitHub → Settings → Environments, com nome exato:
-     - revisor obrigatório = responsável pelo VPS;
-     - desmarcar o bypass de administradores;
-     - secret `VPS_SSH_KEY` = `sudo cat /root/drenesse-chave-producao` no VPS.
-  2. Rodar Actions → Produção e esperar a aprovação.
+  1. No Environment `producao` (já criado), cadastrar o secret `VPS_SSH_KEY_PRODUCAO` = conteúdo de
+     `/root/drenesse-chave-producao` no VPS.
+  2. Rodar Actions → Produção.
   3. Conferir `https://painel.drenesse.com.br/api/health`.
   4. Depois, apagar as chaves do VPS: `sudo shred -u /root/drenesse-chave-*`.
 - [ ] Os Environments `Preview` e `Production` do GitHub são sobras da Vercel e podem ser apagados.

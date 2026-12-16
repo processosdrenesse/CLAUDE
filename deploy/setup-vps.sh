@@ -88,7 +88,7 @@ $(sed '/^#/d' "$AQUI/Caddyfile.exemplo")
      VPS_KNOWN_HOSTS  = (as linhas abaixo)
 $KNOWN
    Environment "homologacao" → secret VPS_SSH_KEY = conteúdo de: cat /root/drenesse-chave-homologacao
-   Environment "producao"    → secret VPS_SSH_KEY = conteúdo de: cat /root/drenesse-chave-producao
+   Environment "producao"    → secret VPS_SSH_KEY_PRODUCAO = conteúdo de: cat /root/drenesse-chave-producao
                                e em "Required reviewers" o usuário do GitHub de quem aprova produção.
    Depois de colar as duas chaves no GitHub, apague as cópias daqui:
      shred -u /root/drenesse-chave-homologacao /root/drenesse-chave-producao

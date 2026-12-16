@@ -1,7 +1,7 @@
 #!/bin/bash
 # Roda no GitHub Actions: manda os segredos (stdin) e pede ao VPS para publicar o commit.
-# O ambiente (homologação/produção) é decidido pela CHAVE usada (VPS_SSH_KEY do Environment do GitHub),
-# não por este script: a chave de produção só existe no Environment "producao", que exige aprovação.
+# O ambiente (homologação/produção) é decidido pela CHAVE usada, não por este script: a chave de produção só existe no
+# Environment "producao", com o nome VPS_SSH_KEY_PRODUCAO.
 #   uso: bash deploy/publicar-via-ssh.sh <commit>
 set -euo pipefail
 COMMIT="${1:?informe o commit}"

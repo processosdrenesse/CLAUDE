@@ -1,6 +1,7 @@
 # Produção: publicação manual de um commit já aprovado em homologação.
-# Actions → "Produção" → Run workflow. O job espera a aprovação do revisor do Environment "producao"
-# (responsável pelo VPS) e só então publica em https://painel.drenesse.com.br.
+# Actions → "Produção" → Run workflow. Publica em https://painel.drenesse.com.br, sem etapa de aprovação (decisão da
+# gestão em 15/12/2026). A chave tem nome próprio (VPS_SSH_KEY_PRODUCAO, no Environment "producao"): sem ela o job
+# para com erro, em vez de usar a chave do repositório, que publica em homologação.
 name: Produção
 
 on:
@@ -61,11 +62,20 @@ jobs:
           VPS_PORT: ${{ secrets.VPS_PORT }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY_PRODUCAO }}
+          CHAVE_HOMOLOGACAO: ${{ secrets.VPS_SSH_KEY }}
           BELLE_API_TOKEN: ${{ secrets.BELLE_API_TOKEN }}
           LEVER_API_TOKEN: ${{ secrets.LEVER_API_TOKEN }}
           CLICKMASSA_API_TOKEN: ${{ secrets.CLICKMASSA_API_TOKEN }}
           BELLE_BI_TOKEN: ${{ secrets.BELLE_BI_TOKEN }}
           DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
           COMMIT: ${{ needs.verificar.outputs.commit }}
-        run: bash deploy/publicar-via-ssh.sh "$COMMIT"
+        run: |
+          if [ -z "$VPS_SSH_KEY" ]; then
+            echo "::error::Falta o segredo VPS_SSH_KEY_PRODUCAO no Environment producao; nada foi publicado."; exit 1
+          fi
+          if [ "$(tr -d '[:space:]' <<<"$VPS_SSH_KEY")" = "$(tr -d '[:space:]' <<<"$CHAVE_HOMOLOGACAO")" ]; then
+            echo "::error::VPS_SSH_KEY_PRODUCAO é a chave de homologação; nada foi publicado."; exit 1
+          fi
+          unset CHAVE_HOMOLOGACAO
+          bash deploy/publicar-via-ssh.sh "$COMMIT"
