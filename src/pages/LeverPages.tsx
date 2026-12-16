@@ -32,8 +32,8 @@ function Barra({ h, modo }: { h: ReturnType<typeof useLeadArea>; modo: Modo }) {
   return (
     <FilterCard onClear={h.clear}>
       <DateRangeField label="Data de Criação" value={f.criacao} onChange={(v) => set("criacao", v)} />
-      <DateRangeField label="Data de Avaliação" value={f.avaliacao} onChange={(v) => set("avaliacao", v)} hint="Campo manual “Data Avaliação” do Lever" />
-      {modo !== "funil" && <DateRangeField label="Data de Fechamento" value={f.fechamento} onChange={(v) => set("fechamento", v)} hint="Última movimentação do card em fase de venda (o Lever não expõe a data real de fechamento)" />}
+      <DateRangeField label="Data de Avaliação" value={f.avaliacao} onChange={(v) => set("avaliacao", v)} hint="Lever: campo manual “Data Avaliação”. ClickMassa: campo “Data do agendamento” do contato" />
+      {modo !== "funil" && <DateRangeField label="Data de Fechamento" value={f.fechamento} onChange={(v) => set("fechamento", v)} hint="Lever: última movimentação do card em fase de venda. ClickMassa: data em que o negócio foi ganho" />}
       <MultiSelect label="Responsável" options={opcoesLead(leads, (l) => l.responsavel)} value={f.responsavel} onChange={(v) => set("responsavel", v)} />
       <MultiSelect label="Fase" options={etapas} value={f.etapa} onChange={(v) => set("etapa", v)} />
       <MultiSelect label="Situação" options={["Ativo", "Convertido", "Perdido", "Duplicado"]} value={f.situacao} onChange={(v) => set("situacao", v)} />
@@ -46,10 +46,10 @@ function Barra({ h, modo }: { h: ReturnType<typeof useLeadArea>; modo: Modo }) {
 /** Deixa explícito quantos leads ficam fora por não terem Data de Avaliação. */
 function AvisoSemAvaliacao({ h }: { h: ReturnType<typeof useLeadArea> }) {
   const n = semDataAvaliacao(h.leads, h.f);
-  return n > 0 ? <Notice tone="info">{fmtInt(n)} lead(s) sem “Data de Avaliação” preenchida no Lever não entram neste filtro.</Notice> : null;
+  return n > 0 ? <Notice tone="info">{fmtInt(n)} lead(s) sem “Data de Avaliação” preenchida no CRM não entram neste filtro.</Notice> : null;
 }
 
-const sub = (area: AreaKey, txt: string) => `${txt} — funil "${AREAS[area].panelTitle}" do Lever.`;
+const sub = (area: AreaKey, txt: string) => `${txt} — funil "${AREAS[area].panelTitle}"${area === "sdr" || area === "social" ? ": Lever até 13/12/2026 e ClickMassa desde 14/12/2026" : " do Lever"}.`;
 
 export function Funil({ area }: { area: AreaKey }) {
   const h = useLeadArea(area);
@@ -75,8 +75,8 @@ export function Funil({ area }: { area: AreaKey }) {
       <PageHeader title={`Funil (${AREAS[area].label})`} subtitle={sub(area, "Leads, fases e conversão registrados no CRM")} />
       <Barra h={h} modo="funil" />
       <AvisoSemAvaliacao h={h} />
-      {h.q.isLoading && <Loading label="Buscando cards no Lever (todas as páginas)..." />}
-      <AvisoCrm />
+      {h.q.isLoading && <Loading label="Buscando os leads no CRM (todas as páginas)..." />}
+      <AvisoCrm area={h.q.data} />
       {h.q.data?.aviso && <Notice tone="info">{h.q.data.aviso}</Notice>}
       {h.q.error && <SourceError error={h.q.error} onRetry={() => h.q.refetch()} />}
       {h.q.data && (
@@ -93,7 +93,7 @@ export function Funil({ area }: { area: AreaKey }) {
             <KpiCard title="Perdidos" value={fmtInt(k.perdidos)} icon={<CircleX />} tone="bad" />
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
-            <ChartCard title="Leads por Etapa do Funil" subtitle="Ordem do funil no Lever"><BarsV data={etapas} x="nome" y="leads" name="Leads" height={320} /></ChartCard>
+            <ChartCard title="Leads por Etapa do Funil" subtitle="Ordem do funil no CRM"><BarsV data={etapas} x="nome" y="leads" name="Leads" height={320} /></ChartCard>
             <ChartCard title="Leads por Responsável" subtitle="Top 5 + Outros agrupados"><Donut data={topResp} /></ChartCard>
             <ChartCard title="Leads por Unidade"><BarsV data={unid} x="nome" y="leads" name="Leads" color={C.rasp} /></ChartCard>
             <ChartCard title="Conversão por Etapa" subtitle="% do total de leads em cada fase"><BarsH data={etapas} y="nome" x="pct" name="% dos leads" pct fmt={(n) => fmtPct(n, 1)} /></ChartCard>
@@ -135,8 +135,8 @@ export function FaturamentoLever({ area }: { area: AreaKey }) {
       <PageHeader title={`Faturamento (${AREAS[area].label})`} subtitle={sub(area, "Vendas convertidas registradas no CRM (fases “Convertidos”)")} />
       <Barra h={h} modo="faturamento" />
       <AvisoSemAvaliacao h={h} />
-      {h.q.isLoading && <Loading label="Buscando cards no Lever (todas as páginas)..." />}
-      <AvisoCrm />
+      {h.q.isLoading && <Loading label="Buscando os leads no CRM (todas as páginas)..." />}
+      <AvisoCrm area={h.q.data} />
       {h.q.data?.aviso && <Notice tone="info">{h.q.data.aviso}</Notice>}
       {h.q.error && <SourceError error={h.q.error} onRetry={() => h.q.refetch()} />}
       {h.q.data && (
@@ -149,7 +149,12 @@ export function FaturamentoLever({ area }: { area: AreaKey }) {
               tip="Leads convertidos ÷ leads que compareceram (avaliação realizada), no mesmo período e filtros (exceto Situação). Com Data de Fechamento, os dois lados usam leads com última movimentação no período. Não usa o total de leads."
               sub={<>Leads convertidos: <b>{fmtInt(tc.convertidos)}</b><br />Leads que compareceram: <b>{fmtInt(tc.compareceram)}</b></>} />
           </div>
-          {area === "sdr" && <QuadroAvaliacaoCabine f={h.f} leads={h.leads} />}
+          {area === "sdr" && (
+            <>
+              {h.q.data.crm && <Notice tone="info">O quadro abaixo ainda usa só os cards do Lever. As vendas registradas no ClickMassa aparecem nos cards acima, mas ainda não entram nele.</Notice>}
+              <QuadroAvaliacaoCabine f={h.f} leads={h.q.data.leadsLever} />
+            </>
+          )}
           <div className="grid gap-4 lg:grid-cols-2">
             <ChartCard title="Faturamento por Responsável" subtitle="Vendas convertidas"><BarsV data={resp.slice(0, 10)} x="nome" y="valor" name="Faturamento" fmt={fmtBrl} color={C.rasp} /></ChartCard>
             <ChartCard title="Faturamento por Unidade"><BarsV data={unid} x="nome" y="valor" name="Faturamento" fmt={fmtBrl} /></ChartCard>
@@ -185,8 +190,8 @@ export function QualidadeCrm({ area }: { area: AreaKey }) {
       <PageHeader title={`Qualidade do CRM (${AREAS[area].label})`} subtitle={sub(area, "Preenchimento dos campos obrigatórios dos leads")} />
       <Barra h={h} modo="qualidade" />
       <AvisoSemAvaliacao h={h} />
-      {h.q.isLoading && <Loading label="Buscando cards no Lever (todas as páginas)..." />}
-      <AvisoCrm />
+      {h.q.isLoading && <Loading label="Buscando os leads no CRM (todas as páginas)..." />}
+      <AvisoCrm area={h.q.data} />
       {h.q.data?.aviso && <Notice tone="info">{h.q.data.aviso}</Notice>}
       {h.q.error && <SourceError error={h.q.error} onRetry={() => h.q.refetch()} />}
       {h.q.data && (

@@ -62,7 +62,7 @@ export function normalizeCard(c: Raw, painel: Painel, agentes: Map<string, strin
   const etapa = painel.etapas.find((e) => e.id === c.stepId);
   const respCampo = asText(cf(f, "respons-vel-pela-ven"));
   return {
-    id: c.id, codigo: c.key, titulo: String(c.title ?? "").trim(), area: painel.area,
+    id: c.id, codigo: c.key, titulo: String(c.title ?? "").trim(), area: painel.area, fonte: "lever",
     criadoEm: tsToIso(c.createdAt), atualizadoEm: tsToIso(c.updatedAt),
     etapaId: c.stepId, etapa: etapa?.titulo ?? "Fase removida", etapaTipo: etapa?.tipo ?? "novo",
     convertido: !!etapa?.venda, compareceu: !!etapa?.compareceu,

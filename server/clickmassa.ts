@@ -1,4 +1,4 @@
-// ClickMassa (CRM desde 14/12/2026). Por enquanto só confere se a chave funciona; nenhum indicador vem daqui ainda.
+// ClickMassa (CRM desde 14/12/2026). Aqui só o teste de conexão; os leads vêm de server/leadsClickmassa/.
 import { env } from "./env.ts";
 import { memo } from "./cache.ts";
 

@@ -1,0 +1,70 @@
+// Leads do ClickMassa (CRM desde 14/12/2026) para as páginas SDR e Social Selling. Regras puras, sem rede.
+// Para remover: apague esta pasta, src/domain/crmUnificado.ts e os testes leadsClickmassa.test.ts, a rota em server/app.ts
+// e a chamada em src/services/lever/api.ts.
+
+export interface Negocio {
+  id: string; codigo: string; contatoId: string; nome: string;
+  criadoEm: string; movimentadoEm: string;
+  fase: string; resultado: "aberto" | "ganho" | "perdido"; valor: number;
+  responsavel: string; unidade: string; dataAvaliacao: string; etiquetas: string[];
+  /** Cards do mesmo funil no Lever que são da mesma pessoa (telefone; sem telefone, nome completo). */
+  cardsLever: string[];
+}
+export interface DealCM {
+  id: string; number: number; status: string; valueCents?: number; stageId: string; stageEnteredAt?: string | null; createdAt: string;
+  wonAt?: string | null; lostAt?: string | null;
+  intake?: { servedBy?: { id: string; name?: string | null } | null } | null;
+  contact?: { id: string; name?: string | null } | null;
+  tags?: { name: string }[];
+}
+export interface ContatoCM { id: string; name?: string | null; phoneNumber?: string | null; attributes?: Record<string, unknown> | null }
+export interface CardLever { id: string; title?: string; contactIds?: string[] }
+
+const norm = (s: unknown) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+export const fone8 = (s: unknown) => { const d = String(s ?? "").replace(/\D/g, ""); return d.length >= 8 ? d.slice(-8) : ""; };
+
+/** Etiquetas de uso interno da equipe: não são origem nem parceria. */
+const OPERACIONAL = /^(carteira |importado |lista colada|teste|atendimento humano|agendado pela ia|nao contatar|(lead )?quente|morno|frio|convertido$|inativos$|sdrs$|social selling$)/;
+export const ehTeste = (d: DealCM) => (d.tags ?? []).some((t) => norm(t.name).startsWith("teste"));
+
+/** Índice para achar, no mesmo funil do Lever, os cards de uma pessoa. */
+export function indiceLever(cards: CardLever[], telefones: Map<string, string>) {
+  const porFone = new Map<string, string[]>(), porNome = new Map<string, string[]>();
+  const add = (m: Map<string, string[]>, k: string, id: string) => { const l = m.get(k); if (!l) m.set(k, [id]); else if (!l.includes(id)) l.push(id); };
+  for (const c of cards) {
+    for (const i of c.contactIds ?? []) { const f = telefones.get(i); if (f) add(porFone, f, c.id); }
+    const n = norm(c.title); if (n.includes(" ")) add(porNome, n, c.id);
+  }
+  return (fone: string, nome: string): string[] => {
+    if (fone) return porFone.get(fone) ?? [];
+    const achados = porNome.get(norm(nome)) ?? []; // contato do Instagram não tem telefone
+    return achados.length === 1 ? achados : []; // nome repetido não identifica ninguém
+  };
+}
+
+/** SDR do lead = responsável da conversa; sem ela, a carteira; sem as duas, "Sem responsável" (decisão da gestão). */
+export function responsavelDe(d: DealCM, contato: ContatoCM | undefined, daConversa: string | undefined, usuarios: Map<string, string>): string {
+  const nome = (id: unknown) => (typeof id === "string" ? usuarios.get(id) ?? "" : "");
+  return nome(daConversa) || d.intake?.servedBy?.name?.trim() || nome(contato?.attributes?.carteira_sdr) || "Sem responsável";
+}
+
+export function montarNegocios(o: {
+  deals: DealCM[]; fases: Map<string, string>; contatos: Map<string, ContatoCM>; responsaveis: Record<string, string>;
+  usuarios: Map<string, string>; acharLever: (fone: string, nome: string) => string[];
+}): Negocio[] {
+  return o.deals.filter((d) => !ehTeste(d)).map((d) => {
+    const c = d.contact ? o.contatos.get(d.contact.id) : undefined, a = c?.attributes ?? {};
+    const nome = String(d.contact?.name ?? c?.name ?? "").trim();
+    return {
+      id: d.id, codigo: `CM-${d.number}`, contatoId: d.contact?.id ?? d.id, nome,
+      criadoEm: d.createdAt, movimentadoEm: d.wonAt ?? d.lostAt ?? d.stageEnteredAt ?? d.createdAt,
+      fase: o.fases.get(d.stageId) ?? "Fase removida",
+      resultado: d.status === "won" ? "ganho" : d.status === "lost" ? "perdido" : "aberto",
+      valor: (d.valueCents ?? 0) / 100,
+      responsavel: responsavelDe(d, c, o.responsaveis[d.id], o.usuarios),
+      unidade: String(a.unidade ?? ""), dataAvaliacao: String(a.data_do_agendamento ?? ""),
+      etiquetas: (d.tags ?? []).map((t) => t.name.trim()).filter((t) => t && !OPERACIONAL.test(norm(t))),
+      cardsLever: o.acharLever(fone8(c?.phoneNumber), nome),
+    };
+  });
+}

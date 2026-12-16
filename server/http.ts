@@ -1,5 +1,5 @@
 export class UpstreamError extends Error {
-  constructor(public source: "belle" | "lever", public status: number, message: string) {
+  constructor(public source: "belle" | "lever" | "clickmassa", public status: number, message: string) {
     super(message);
   }
 }

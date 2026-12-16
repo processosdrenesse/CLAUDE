@@ -76,7 +76,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <RefreshCw className={cn("size-4", (busy || fetching > 0) && "animate-spin")} />Atualizar dados
           </button>
           <p className="text-center text-[11px] leading-snug text-mute">
-            {last ? <>Última atualização: {fmtStamp(last)}<br /></> : null}Fonte: Belle API + Lever API — Drenesse
+            {last ? <>Última atualização: {fmtStamp(last)}<br /></> : null}Fonte: Belle, Lever e ClickMassa — Drenesse
             {clickmassa && <><br /><span className="text-ok">ClickMassa conectado</span></>}
           </p>
           <p className="text-center text-[10px] text-mute/70" title={`Build ${__BUILD__.date}`}>Versão {__BUILD__.sha} • {new Date(__BUILD__.date).toLocaleDateString("pt-BR")}</p>

@@ -100,7 +100,8 @@ com `tsx`, TypeScript, testes com `node:test`.
 | `server/belle.ts`, `server/lever.ts`, `server/http.ts`, `server/cache.ts` | clientes das APIs, fila/rate limit, cache (`POST /api/refresh` limpa) |
 | `server/avaliacaoCabine/` | quadro Avaliação × Cabine SDR: `regras.ts` (cálculo puro), `coleta.ts` (coleta incremental), `store.ts`, `rotas.ts`, `cli.ts` |
 | `server/historicoLever/` | cópia do histórico do Lever: `copia.ts` (lê e confere), `leitura.ts` (painel lê a cópia quando há `.cache/historico-lever/ATIVA`), `cli.ts` |
-| `server/clickmassa.ts`, `src/components/AvisoCrm.tsx` | teste de conexão com o ClickMassa (`/api/clickmassa/status`) e aviso nas telas; nenhum indicador vem de lá ainda |
+| `server/clickmassa.ts`, `src/components/AvisoCrm.tsx` | teste de conexão com o ClickMassa (`/api/clickmassa/status`) e aviso da origem dos dados nas telas |
+| `server/leadsClickmassa/`, `src/domain/crmUnificado.ts` | leads do ClickMassa (`coleta.ts` busca, `regras.ts` liga ao card do Lever) e junção com o Lever sem contar ninguém duas vezes (seção 6.7) |
 | `src/services/{belle,lever}/` | chamadas + normalização (unidade, status, datas ISO, moeda, fases) |
 | `src/domain/agendamentos.ts` | filtros, duplicidades, KPIs, janela de busca |
 | `src/domain/funil.ts` | filtros do Lever, KPIs do funil, taxa de conversão, qualidade do CRM |
@@ -239,6 +240,25 @@ com `tsx`, TypeScript, testes com `node:test`.
 - Cards do funil **SDRs** recortados pelo **filtro de Etiquetas**, com todas as etiquetas do painel, como no
   filtro "Principais" do Lever.
 - KPIs: Agendamento, Falhou AV e Negociação (quantidade e %), além da taxa de conversão.
+
+### 6.7 Lever + ClickMassa (SDR e Social Selling, desde 16/12/2026)
+- **Corte:** lead criado até 13/12/2026 = Lever; a partir de 14/12/2026 = ClickMassa. Card criado no Lever depois do corte não entra, e a
+  tela diz quantos são. Reativação e Vendas — Serviços Avulsos continuam só no Lever.
+- **Ninguém conta duas vezes.** A pessoa é reconhecida pelo telefone (8 últimos dígitos); sem telefone (Instagram), pelo nome completo, se único:
+  - já tinha card no Lever: continua o mesmo lead; se avançou no ClickMassa (Agendados, Falhou, Negociação, ganho ou perdido), fase,
+    valor e data passam a ser os de lá;
+  - o card do Lever já era venda anterior a 07/12: a venda antiga fica, e o negócio que avançou conta como nova oportunidade;
+  - só existe no ClickMassa: entra como lead novo, ou "transição" se criado antes do corte.
+- **Responsável:** quem atende a conversa (a primeira registrada fica) → `carteira_sdr` → "Sem responsável".
+- **Datas:** Fechamento = data do ganho; Avaliação = campo "Data do agendamento" do contato. **Valor** = o informado no ClickMassa
+  (a divergência com o Belle é esperada).
+- Negócios com etiqueta "Teste…" ficam fora. Potencial de Venda e Interesse não existem no ClickMassa e não são cobrados na Qualidade.
+- **Parcerias:** etiquetas operacionais (Carteira, Importado, Lista colada etc.) não contam como parceria.
+- O **quadro Avaliação × Cabine SDR ainda usa só o Lever** (`leadsLever`).
+- API: `https://api.mensagem.dev/v1` (sem documentação pública). O plano permite **60 chamadas/min**, divididas com outras integrações; o
+  painel usa até 40. A leitura confere a quantidade de cada fase; se não fechar, é erro. Se o ClickMassa falhar, a tela mostra a última
+  leitura válida (`.cache/clickmassa/leads.json`), com a hora e o motivo.
+- **Exige uma cópia do Lever no servidor** (Actions → Servidor → `lever-copiar`), usada para reconhecer os telefones.
 
 ### 6.6 Removidos a pedido
 - Visão Executiva (`/` redireciona para Agendamentos).
@@ -463,6 +483,7 @@ A Vercel parou de publicar e o TI saiu dela. Em 08/10/2026 o painel foi para o *
 | 16/12 | — | Produção separada de homologação: chave com nome próprio e trava que impede o workflow Produção de publicar em homologação |
 | 16/12 | — | Ciclo de CI/CD: testes visíveis em cada Pull Request e tarefas do servidor pelo GitHub, sem terminal |
 | 16/12 | — | Correções da revisão: cópia do Lever não aceita leitura com falha ou exclusão no meio, ativação recusa pasta com nome inválido, e ClickMassa lento não trava mais o botão Atualizar dados |
+| 16/12 | — | Funil, Faturamento, Qualidade, Faturamento Comercial e Parcerias passam a somar os leads do ClickMassa em SDR e Social Selling, sem repetir quem já estava no Lever |
 
 Consultas pontuais feitas sem mexer no site:
 - faturamento 2026 até 26/09;

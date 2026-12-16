@@ -9,6 +9,7 @@ import { parseBr } from "./dates.ts";
 import * as belle from "./belle.ts";
 import * as lever from "./lever.ts";
 import * as clickmassa from "./clickmassa.ts";
+import { leads as leadsClickmassa, type AreaCM } from "./leadsClickmassa/coleta.ts";
 import { rotaCron as avaliacaoCabineCron, rotaDados as avaliacaoCabineDados } from "./avaliacaoCabine/rotas.ts";
 
 const app = express();
@@ -30,7 +31,7 @@ app.use(express.json({ limit: "1mb" }));
 
 /** O handler devolve os dados ou { data, warning } (aviso não-fatal exibido na tela). */
 type H = (req: express.Request) => Promise<unknown>;
-const wrap = (source: "belle" | "lever", fn: H): express.RequestHandler => async (req, res) => {
+const wrap = (source: UpstreamError["source"], fn: H): express.RequestHandler => async (req, res) => {
   try {
     const out = (await fn(req)) as { __warn?: true; data?: unknown; warning?: string } | unknown;
     const w = out && typeof out === "object" && (out as { __warn?: true }).__warn ? (out as { data: unknown; warning?: string }) : null;
@@ -53,6 +54,11 @@ const force = (req: express.Request) => req.query.refresh === "1";
 // Abra /api/config para ver se o servidor enxerga as variáveis (mostra só sim/não, nunca os valores).
 app.get("/api/config", (_q, r) => r.json(configStatus()));
 app.get("/api/clickmassa/status", async (_q, r) => { r.json(await clickmassa.status()); });
+app.get("/api/clickmassa/leads/:area", wrap("clickmassa", async (q) => {
+  const area = String(q.params.area);
+  if (area !== "sdr" && area !== "social") throw new UpstreamError("clickmassa", 404, "Funil não existe no ClickMassa");
+  return { __warn: true, ...(await leadsClickmassa(area as AreaCM, force(q))) };
+}));
 app.post("/api/refresh", (_q, r) => { clearCache(); r.json({ ok: true, epoch: cacheEpoch() }); });
 
 app.get("/api/belle/units", wrap("belle", (q) => belle.units(force(q))));

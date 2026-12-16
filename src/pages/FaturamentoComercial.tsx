@@ -17,7 +17,7 @@ import type { Lead } from "@/services/lever/types";
 const ORIGENS: AreaKey[] = ["sdr", "reativacao", "social"];
 const COMERCIAL: AreaKey[] = ["sdr", "reativacao"]; // "Faturamento Comercial" = SDR + Reativação
 
-/** Faturamento Comercial — 100% Lever (cards em fases de venda dos funis SDR, Reativação e Social Selling). */
+/** Faturamento Comercial — vendas do CRM (Lever e, em SDR e Social Selling, ClickMassa desde 14/12/2026). */
 export default function FaturamentoComercial() {
   const lv = useAllAreas();
   const [f, setF] = useState<LeadFilters>(emptyLeadFilters);
@@ -59,11 +59,11 @@ export default function FaturamentoComercial() {
 
   return (
     <>
-      <PageHeader title="Faturamento Comercial" subtitle="Acompanhe o faturamento e o desempenho dos funis SDR, Reativação e Social Selling — dados 100% do Lever (fases de venda)." />
+      <PageHeader title="Faturamento Comercial" subtitle="Acompanhe o faturamento e o desempenho dos funis SDR, Reativação e Social Selling — vendas registradas no CRM: Lever e, desde 14/12/2026, ClickMassa (SDR e Social Selling)." />
       <FilterCard onClear={() => { setF(emptyLeadFilters()); setOrigem([]); }}>
-        <DateRangeField label="Data de Criação" value={f.criacao} onChange={(v) => set("criacao", v)} hint="Data de criação do card no Lever" />
-        <DateRangeField label="Data de Avaliação" value={f.avaliacao} onChange={(v) => set("avaliacao", v)} hint="Campo manual “Data Avaliação” do Lever" />
-        <DateRangeField label="Data de Fechamento" value={f.fechamento} onChange={(v) => set("fechamento", v)} hint="Última movimentação do card em fase de venda (o Lever não expõe a data real de fechamento)" />
+        <DateRangeField label="Data de Criação" value={f.criacao} onChange={(v) => set("criacao", v)} hint="Data de criação do lead no CRM" />
+        <DateRangeField label="Data de Avaliação" value={f.avaliacao} onChange={(v) => set("avaliacao", v)} hint="Lever: campo manual “Data Avaliação”. ClickMassa: campo “Data do agendamento” do contato" />
+        <DateRangeField label="Data de Fechamento" value={f.fechamento} onChange={(v) => set("fechamento", v)} hint="Lever: última movimentação do card em fase de venda. ClickMassa: data em que o negócio foi ganho" />
         <MultiSelect label="Origem / Funil" options={ORIGENS.map((k) => AREAS[k].label)} value={origem} onChange={setOrigem} />
         <MultiSelect label="Responsável" options={opcoesLead(leadsOrigens, (l) => l.responsavel)} value={f.responsavel} onChange={(v) => set("responsavel", v)} />
         <MultiSelect label="Fase" options={fases} value={f.etapa} onChange={(v) => set("etapa", v)} />
@@ -72,8 +72,8 @@ export default function FaturamentoComercial() {
         <MultiSelect label="Mês de Fechamento" options={opcoesLead(leadsOrigens, (l) => l.mesFechamento || "Não informado")} value={f.mesFechamento} onChange={(v) => set("mesFechamento", v)} />
       </FilterCard>
 
-      {lv.isLoading && <Loading label="Buscando cards no Lever (todos os funis)..." />}
-      <AvisoCrm />
+      {lv.isLoading && <Loading label="Buscando os leads no CRM (todos os funis)..." />}
+      {lv.areas.filter((a) => a.crm || a.erroCrm).map((a) => <AvisoCrm key={a.painel.area} area={a} nome={AREAS[a.painel.area].label} />)}
       {lv.aviso && <Notice tone="info">{lv.aviso}</Notice>}
       {lv.error && <SourceError error={lv.error} onRetry={lv.refetch} />}
       {!lv.isLoading && !lv.error && (

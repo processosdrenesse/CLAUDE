@@ -27,6 +27,7 @@ export function useAllAreas() {
   return {
     leads, paineis,
     aviso: results.find((r) => r.data?.aviso)?.data?.aviso,
+    areas: results.flatMap((r) => (r.data ? [r.data] : [])),
     isLoading: results.some((r) => r.isLoading),
     error: results.find((r) => r.error)?.error ?? null,
     refetch: () => results.forEach((r) => r.refetch()),
