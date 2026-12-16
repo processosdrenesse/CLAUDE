@@ -20,6 +20,7 @@ ver "Sem cópia do Lever, ativar é recusado" "$(tarefa lever-ativar)" "❌ Aind
 mkdir -p .cache/historico-lever/{2026-12-15T100000,2026-12-23T100000,2026-12-24T100000.parcial}
 ver "O registro mostra só o resultado, sem números nem nomes" "$(tarefa lever-ativar)" "✅ Ativação da cópia: concluída"
 ver "Ativa a cópia completa mais recente" "$(cat chamado)" "server/historicoLever/cli.ts --ativar .cache/historico-lever/2026-12-23T100000"
+ver "Desativar sem cópia ativa não finge que mudou" "$(tarefa lever-desativar)" "✅ O painel já lê o Lever ao vivo; nada a mudar"
 S=$(FALHAR="403 Maria" tarefa lever-copiar); C=$?
 ver "Falha aparece como falha, com o motivo geral" "$C $(sed 's/ Detalhe.*//' <<<"$S")" "1 ❌ Cópia do Lever: falhou (uma chave foi recusada (vencida?))."
 

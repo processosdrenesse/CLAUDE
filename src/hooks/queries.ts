@@ -36,7 +36,8 @@ export function useAllAreas() {
 /** Invalida o cache do servidor (Belle + Lever) e refaz as consultas ativas. */
 export async function refreshAll(qc: QueryClient) {
   await fetch("/api/refresh", { method: "POST" });
-  await qc.invalidateQueries();
+  void qc.invalidateQueries({ queryKey: ["clickmassa"] }); // só o teste de conexão: não segura a atualização dos dados
+  await qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "clickmassa" });
   localStorage.setItem("drenesse:lastRefresh", String(Date.now()));
 }
 export const useLastUpdate = () => {
