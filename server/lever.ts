@@ -11,7 +11,7 @@ async function req<T>(path: string, o: { params?: Record<string, string | number
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(o.params ?? {})) qs.set(k, String(v));
   return requestJson<T>(`${env.LEVER_API_URL}/${path}${qs.size ? `?${qs}` : ""}`, {
-    source: "lever", limiter, headers: H(), method: o.method, body: o.body, retries: 5,
+    source: "lever", limiter, headers: H(), method: o.method, body: o.body,
   });
 }
 
