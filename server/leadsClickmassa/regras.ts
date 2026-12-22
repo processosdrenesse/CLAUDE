@@ -55,6 +55,8 @@ export function responsavelDe(d: DealCM, contato: ContatoCM | undefined, daConve
 export const FECHAMENTO_MANUAL: Record<string, string> = {
   // CM-1043 Regina Tinôco: ganho marcado em 21/12/2026; venda no Belle em 18/12/2026 (pedido de 22/12/2026)
   "01a288e6-ffb4-7e75-a362-997f7ec32d95": "2026-12-18T15:00:00.000Z",
+  // CM-1014 Alissandra: ganho marcado em 21/12/2026; venda no Belle em 19/12/2026 (pedido de 22/12/2026)
+  "01a28697-f946-7a8f-a3d3-6fa57f48eb4a": "2026-12-19T15:00:00.000Z",
 };
 
 export function montarNegocios(o: {
