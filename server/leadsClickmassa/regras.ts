@@ -48,6 +48,15 @@ export function responsavelDe(d: DealCM, contato: ContatoCM | undefined, daConve
   return nome(daConversa) || d.intake?.servedBy?.name?.trim() || nome(contato?.attributes?.carteira_sdr) || "Sem responsável";
 }
 
+/**
+ * Data de Fechamento corrigida à mão, a pedido da gestão, quando o ganho foi marcado no ClickMassa em outro dia que
+ * não o da venda no Belle. Uma linha por negócio (id do ClickMassa → data da venda, ao meio-dia de Brasília).
+ */
+export const FECHAMENTO_MANUAL: Record<string, string> = {
+  // CM-1043 Regina Tinôco: ganho marcado em 21/12/2026; venda no Belle em 18/12/2026 (pedido de 22/12/2026)
+  "01a288e6-ffb4-7e75-a362-997f7ec32d95": "2026-12-18T15:00:00.000Z",
+};
+
 export function montarNegocios(o: {
   deals: DealCM[]; fases: Map<string, string>; contatos: Map<string, ContatoCM>; responsaveis: Record<string, string>;
   usuarios: Map<string, string>; acharLever: (fone: string, nome: string) => string[];
@@ -57,7 +66,8 @@ export function montarNegocios(o: {
     const nome = String(d.contact?.name ?? c?.name ?? "").trim();
     return {
       id: d.id, codigo: `CM-${d.number}`, contatoId: d.contact?.id ?? d.id, nome,
-      criadoEm: d.createdAt, movimentadoEm: d.wonAt ?? d.lostAt ?? d.stageEnteredAt ?? d.createdAt,
+      criadoEm: d.createdAt,
+      movimentadoEm: (d.status === "won" && FECHAMENTO_MANUAL[d.id]) || (d.wonAt ?? d.lostAt ?? d.stageEnteredAt ?? d.createdAt),
       fase: o.fases.get(d.stageId) ?? "Fase removida",
       resultado: d.status === "won" ? "ganho" : d.status === "lost" ? "perdido" : "aberto",
       valor: (d.valueCents ?? 0) / 100,
