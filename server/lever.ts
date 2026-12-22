@@ -67,13 +67,18 @@ export const cards = async (panelId: string, force = false) => {
     // A API pagina por `pageNumber` (o parâmetro `page` é ignorado e repete a 1ª página).
     const q = (pageNumber: number) =>
       req<Page<Any>>("crm/v1/panel/card", { params: { panelId, pageNumber, pageSize: 100, includeDetails: "CustomFields" } });
-    const first = await q(1);
-    const rest = await pool(
-      Array.from({ length: Math.max(0, first.totalPages - 1) }, (_, i) => i + 2), 4, q,
-    );
-    const all = [...new Map([first, ...rest].flatMap((p) => p.items).map((c) => [c.id, c])).values()];
-    if (all.length !== first.totalItems) throw new UpstreamError("lever", 502, `Paginação incompleta: ${all.length} de ${first.totalItems} cards`);
-    return all.map(resumoCard);
+    // Card criado ou removido durante a leitura muda o total entre as páginas: lê de novo (até 3 vezes).
+    // Na última, aceita se a diferença for só de cards criados no meio (nenhum card fica de fora).
+    for (let tentativa = 1; ; tentativa++) {
+      const first = await q(1);
+      const rest = await pool(
+        Array.from({ length: Math.max(0, first.totalPages - 1) }, (_, i) => i + 2), 4, q,
+      );
+      const all = [...new Map([first, ...rest].flatMap((p) => p.items).map((c) => [c.id, c])).values()];
+      const totalFinal = Math.max(...[first, ...rest].map((p) => p.totalItems));
+      if (all.length === first.totalItems || (tentativa === 3 && all.length === totalFinal && totalFinal > first.totalItems)) return all.map(resumoCard);
+      if (tentativa === 3) throw new UpstreamError("lever", 502, `Paginação incompleta: ${all.length} de ${first.totalItems} cards`);
+    }
   }, force);
 };
 

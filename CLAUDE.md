@@ -250,7 +250,8 @@ com `tsx`, TypeScript, testes com `node:test`.
   - o card do Lever já era venda anterior a 07/12: a venda antiga fica, e o negócio que avançou conta como nova oportunidade;
   - só existe no ClickMassa: entra como lead novo, ou "transição" se criado antes do corte.
 - **Responsável:** quem atende a conversa (a primeira registrada fica) → `carteira_sdr` → "Sem responsável".
-- **Datas:** Fechamento = data do ganho; Avaliação = campo "Data do agendamento" do contato. **Valor** = o informado no ClickMassa
+- **Datas:** Fechamento = data do ganho; Avaliação = campo "Data do agendamento" do contato. Exceção: `FECHAMENTO_MANUAL` em
+  `server/leadsClickmassa/regras.ts`, datas corrigidas à mão a pedido da gestão (hoje só CM-1043 Regina Tinôco → 18/12/2026). **Valor** = o informado no ClickMassa
   (a divergência com o Belle é esperada).
 - Negócios com etiqueta "Teste…" ficam fora. Potencial de Venda e Interesse não existem no ClickMassa e não são cobrados na Qualidade.
 - **Parcerias:** etiquetas operacionais (Carteira, Importado, Lista colada etc.) não contam como parceria.
@@ -484,6 +485,8 @@ A Vercel parou de publicar e o TI saiu dela. Em 08/10/2026 o painel foi para o *
 | 16/12 | — | Ciclo de CI/CD: testes visíveis em cada Pull Request e tarefas do servidor pelo GitHub, sem terminal |
 | 16/12 | — | Correções da revisão: cópia do Lever não aceita leitura com falha ou exclusão no meio, ativação recusa pasta com nome inválido, e ClickMassa lento não trava mais o botão Atualizar dados |
 | 16/12 | — | Funil, Faturamento, Qualidade, Faturamento Comercial e Parcerias passam a somar os leads do ClickMassa em SDR e Social Selling, sem repetir quem já estava no Lever |
+| 22/12 | — | Leitura do Lever: card criado durante a leitura não derruba mais a tela ("Paginação incompleta"); o painel lê de novo, até 3 vezes |
+| 22/12 | — | Faturamento: Data de Fechamento da Regina Tinôco (CM-1043) corrigida à mão para 18/12/2026, data da venda no Belle (o ganho foi marcado em 21/12) |
 
 Consultas pontuais feitas sem mexer no site:
 - faturamento 2026 até 26/09;
