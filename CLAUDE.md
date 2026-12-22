@@ -484,6 +484,7 @@ A Vercel parou de publicar e o TI saiu dela. Em 08/10/2026 o painel foi para o *
 | 16/12 | — | Ciclo de CI/CD: testes visíveis em cada Pull Request e tarefas do servidor pelo GitHub, sem terminal |
 | 16/12 | — | Correções da revisão: cópia do Lever não aceita leitura com falha ou exclusão no meio, ativação recusa pasta com nome inválido, e ClickMassa lento não trava mais o botão Atualizar dados |
 | 16/12 | — | Funil, Faturamento, Qualidade, Faturamento Comercial e Parcerias passam a somar os leads do ClickMassa em SDR e Social Selling, sem repetir quem já estava no Lever |
+| 22/12 | — | Leitura do Lever: card criado durante a leitura não derruba mais a tela ("Paginação incompleta"); o painel lê de novo, até 3 vezes |
 
 Consultas pontuais feitas sem mexer no site:
 - faturamento 2026 até 26/09;
