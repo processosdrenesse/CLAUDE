@@ -42,7 +42,9 @@ export async function requestJson<T>(url: string, o: Opts): Promise<T> {
       const text = await res.text();
       if (res.status === 429 || res.status >= 500) {
         lastErr = new UpstreamError(o.source, res.status, text.slice(0, 200));
-        await sleep(1500 * 2 ** attempt);
+        // 429 = excesso de chamadas: espera o que a API pedir (Retry-After) ou mais tempo que num erro comum
+        const pedido = Number(res.headers.get("retry-after")) * 1000;
+        await sleep(res.status === 429 ? Math.min(60_000, pedido > 0 ? pedido : 3000 * 2 ** attempt) : 1500 * 2 ** attempt);
         continue;
       }
       if (!res.ok) throw new UpstreamError(o.source, res.status, text.slice(0, 300));
