@@ -57,6 +57,8 @@ export const FECHAMENTO_MANUAL: Record<string, string> = {
   "01a288e6-ffb4-7e75-a362-997f7ec32d95": "2026-12-18T15:00:00.000Z",
   // CM-1014 Alissandra: ganho marcado em 21/12/2026; venda no Belle em 19/12/2026 (pedido de 22/12/2026)
   "01a28697-f946-7a8f-a3d3-6fa57f48eb4a": "2026-12-19T15:00:00.000Z",
+  // CM-352 Elissa Arantes: ganho marcado em 15/12/2026; venda no Belle em 11/12/2026 (pedido de 22/12/2026)
+  "01a26198-78ee-7937-b863-3c1673a576cd": "2026-12-11T15:00:00.000Z",
 };
 
 export function montarNegocios(o: {

@@ -251,7 +251,7 @@ com `tsx`, TypeScript, testes com `node:test`.
   - só existe no ClickMassa: entra como lead novo, ou "transição" se criado antes do corte.
 - **Responsável:** quem atende a conversa (a primeira registrada fica) → `carteira_sdr` → "Sem responsável".
 - **Datas:** Fechamento = data do ganho; Avaliação = campo "Data do agendamento" do contato. Exceção: `FECHAMENTO_MANUAL` em
-  `server/leadsClickmassa/regras.ts`, datas corrigidas à mão a pedido da gestão (CM-1043 Regina Tinôco → 18/12/2026; CM-1014 Alissandra → 19/12/2026). **Valor** = o informado no ClickMassa
+  `server/leadsClickmassa/regras.ts`, datas corrigidas à mão a pedido da gestão (CM-1043 Regina Tinôco → 18/12/2026; CM-1014 Alissandra → 19/12/2026; CM-352 Elissa Arantes → 11/12/2026). **Valor** = o informado no ClickMassa
   (a divergência com o Belle é esperada).
 - Negócios com etiqueta "Teste…" ficam fora. Potencial de Venda e Interesse não existem no ClickMassa e não são cobrados na Qualidade.
 - **Parcerias:** etiquetas operacionais (Carteira, Importado, Lista colada etc.) não contam como parceria.
@@ -488,6 +488,7 @@ A Vercel parou de publicar e o TI saiu dela. Em 08/10/2026 o painel foi para o *
 | 22/12 | — | Leitura do Lever: card criado durante a leitura não derruba mais a tela ("Paginação incompleta"); o painel lê de novo uma vez. Chamadas ao Lever espaçadas em 0,3 s e, no erro 429 (excesso de chamadas), espera de até 60 s antes de repetir |
 | 22/12 | — | Faturamento: Data de Fechamento da Regina Tinôco (CM-1043) corrigida à mão para 18/12/2026, data da venda no Belle (o ganho foi marcado em 21/12) |
 | 22/12 | — | Faturamento: Data de Fechamento da Alissandra (CM-1014) corrigida à mão para 19/12/2026, data da venda no Belle (o ganho foi marcado em 21/12) |
+| 22/12 | — | Faturamento: Data de Fechamento da Elissa Arantes (CM-352) corrigida à mão para 11/12/2026, data da venda no Belle (o ganho foi marcado em 15/12) |
 
 Consultas pontuais feitas sem mexer no site:
 - faturamento 2026 até 26/09;
