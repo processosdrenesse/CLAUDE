@@ -59,6 +59,16 @@ export const FECHAMENTO_MANUAL: Record<string, string> = {
   "01a28697-f946-7a8f-a3d3-6fa57f48eb4a": "2026-12-19T15:00:00.000Z",
   // CM-352 Elissa Arantes: ganho marcado em 15/12/2026; venda no Belle em 11/12/2026 (pedido de 22/12/2026)
   "01a26198-78ee-7937-b863-3c1673a576cd": "2026-12-11T15:00:00.000Z",
+  // Ganhos marcados em 28/12/2026 para vendas anteriores no Belle (pedido de 28/12/2026):
+  "01a28994-6411-7845-ac70-93c4330c0050": "2026-12-23T15:00:00.000Z", // CM-1099 Danielli Barbosa: venda em 23/12
+  "01a2995c-7223-71ca-9238-a165caa22cb9": "2026-12-21T15:00:00.000Z", // CM-1320 Lígia Carlan: venda em 21/12
+  "01a28aa4-e36d-7dd2-8bd8-af3e148c3b8d": "2026-12-19T15:00:00.000Z", // CM-1189 Érica Andrade: venda em 19/12
+  "01a28531-dbcd-70de-ad53-4d44a0f81a5b": "2026-12-17T15:00:00.000Z", // CM-931 Édina: venda em 17/12
+};
+
+/** Responsável corrigido à mão, a pedido da gestão, quando o negócio ganho ficou sem dono no ClickMassa (id → nome no ClickMassa). */
+export const RESPONSAVEL_MANUAL: Record<string, string> = {
+  "01a2995c-7223-71ca-9238-a165caa22cb9": "Anna Maria Baptista da Silva", // CM-1320 Lígia Carlan (pedido de 28/12/2026)
 };
 
 export function montarNegocios(o: {
@@ -75,7 +85,7 @@ export function montarNegocios(o: {
       fase: o.fases.get(d.stageId) ?? "Fase removida",
       resultado: d.status === "won" ? "ganho" : d.status === "lost" ? "perdido" : "aberto",
       valor: (d.valueCents ?? 0) / 100,
-      responsavel: responsavelDe(d, c, o.responsaveis[d.id], o.usuarios),
+      responsavel: RESPONSAVEL_MANUAL[d.id] ?? responsavelDe(d, c, o.responsaveis[d.id], o.usuarios),
       unidade: String(a.unidade ?? ""), dataAvaliacao: String(a.data_do_agendamento ?? ""),
       etiquetas: (d.tags ?? []).map((t) => t.name.trim()).filter((t) => t && !OPERACIONAL.test(norm(t))),
       cardsLever: o.acharLever(fone8(c?.phoneNumber), nome),

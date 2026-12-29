@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FECHAMENTO_MANUAL, indiceLever, montarNegocios, type DealCM, type Negocio } from "../../../server/leadsClickmassa/regras";
+import { FECHAMENTO_MANUAL, RESPONSAVEL_MANUAL, indiceLever, montarNegocios, type DealCM, type Negocio } from "../../../server/leadsClickmassa/regras";
 import { lerFunil } from "../../../server/leadsClickmassa/coleta";
 import { unirCrm } from "../../domain/crmUnificado";
 import { normalizeCard, normalizePanel } from "../../services/lever/normalize";
@@ -81,6 +81,13 @@ test("ClickMassa: fechamento corrigido à mão vale só para o negócio ganho da
   const deal = (i: string, o: Partial<DealCM> = {}): DealCM => ({ id: i, number: 1, status: "won", stageId: "s", createdAt: "2026-12-18T11:26:09Z", wonAt: "2026-12-21T12:32:19Z", ...o });
   const r = montarNegocios({ deals: [deal(id), deal("outro")], fases: new Map(), contatos: new Map(), responsaveis: {}, usuarios: new Map(), acharLever: () => [] });
   assert.deepEqual(r.map((n) => n.movimentadoEm), [FECHAMENTO_MANUAL[id], "2026-12-21T12:32:19Z"]);
+});
+
+test("ClickMassa: responsável corrigido à mão vale só para o negócio da lista", () => {
+  const id = Object.keys(RESPONSAVEL_MANUAL)[0];
+  const deal = (i: string): DealCM => ({ id: i, number: 1, status: "won", stageId: "s", createdAt: "2026-12-21T16:08:22Z", contact: { id: `c${i}`, name: "Ana" } });
+  const r = montarNegocios({ deals: [deal(id), deal("outro")], fases: new Map(), contatos: new Map(), responsaveis: {}, usuarios: new Map(), acharLever: () => [] });
+  assert.deepEqual(r.map((n) => n.responsavel), [RESPONSAVEL_MANUAL[id], "Sem responsável"]);
 });
 
 test("ClickMassa: leitura página a página; quantidade que não fecha é erro, nunca número menor", async () => {

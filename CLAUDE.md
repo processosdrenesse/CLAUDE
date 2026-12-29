@@ -251,7 +251,7 @@ com `tsx`, TypeScript, testes com `node:test`.
   - só existe no ClickMassa: entra como lead novo, ou "transição" se criado antes do corte.
 - **Responsável:** quem atende a conversa (a primeira registrada fica) → `carteira_sdr` → "Sem responsável".
 - **Datas:** Fechamento = data do ganho; Avaliação = campo "Data do agendamento" do contato. Exceção: `FECHAMENTO_MANUAL` em
-  `server/leadsClickmassa/regras.ts`, datas corrigidas à mão a pedido da gestão (CM-1043 Regina Tinôco → 18/12/2026; CM-1014 Alissandra → 19/12/2026; CM-352 Elissa Arantes → 11/12/2026). **Valor** = o informado no ClickMassa
+  `server/leadsClickmassa/regras.ts`, datas corrigidas à mão a pedido da gestão (CM-1043 Regina Tinôco → 18/12/2026; CM-1014 Alissandra → 19/12/2026; CM-352 Elissa Arantes → 11/12/2026; CM-1099 Danielli → 23/12; CM-1320 Lígia Carlan → 21/12; CM-1189 Érica Andrade → 19/12; CM-931 Édina → 17/12). Responsável corrigido à mão: `RESPONSAVEL_MANUAL` (CM-1320 Lígia Carlan → Anna Baptista). **Valor** = o informado no ClickMassa
   (a divergência com o Belle é esperada).
 - Negócios com etiqueta "Teste…" ficam fora. Potencial de Venda e Interesse não existem no ClickMassa e não são cobrados na Qualidade.
 - **Parcerias:** etiquetas operacionais (Carteira, Importado, Lista colada etc.) não contam como parceria.
@@ -489,6 +489,7 @@ A Vercel parou de publicar e o TI saiu dela. Em 08/10/2026 o painel foi para o *
 | 22/12 | — | Faturamento: Data de Fechamento da Regina Tinôco (CM-1043) corrigida à mão para 18/12/2026, data da venda no Belle (o ganho foi marcado em 21/12) |
 | 22/12 | — | Faturamento: Data de Fechamento da Alissandra (CM-1014) corrigida à mão para 19/12/2026, data da venda no Belle (o ganho foi marcado em 21/12) |
 | 22/12 | — | Faturamento: Data de Fechamento da Elissa Arantes (CM-352) corrigida à mão para 11/12/2026, data da venda no Belle (o ganho foi marcado em 15/12) |
+| 28/12 | — | Faturamento: Data de Fechamento corrigida à mão para Danielli (CM-1099, 23/12), Lígia Carlan (CM-1320, 21/12), Érica Andrade (CM-1189, 19/12) e Édina (CM-931, 17/12), ganhos marcados em 28/12; Lígia Carlan atribuída à Anna Baptista (card sem dono no ClickMassa) |
 
 Consultas pontuais feitas sem mexer no site:
 - faturamento 2026 até 26/09;
